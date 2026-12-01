@@ -4,35 +4,58 @@
 
 ## Findings that shape the spec
 
-- The finder is rettX-powered: only MECP2 variants confirmed in rettX are
-  searchable. Inclusion discloses that rettX holds at least one confirmed
-  case; counts, dates, locations and other case details must never be
-  disclosed. The user confirmed on 2026-11-23 that privacy/legal review
-  approved public variant-level disclosure, including safeguards for
-  potentially identifying variants. Release work must implement the approved
-  consent scope, withholding and withdrawal rules.
+- The finder is rettX-powered: only MECP2 variants confirmed in rettX for at
+  least five distinct eligible people are searchable, with multiple records
+  and transcript spellings for the same person counted once. Inclusion
+  discloses that rettX holds confirmed cases and that the threshold is met;
+  counts, dates, locations and other case details must never be disclosed.
+  The user confirmed on 2026-11-23 that privacy/legal review approved public
+  variant-level disclosure, including safeguards for potentially identifying
+  variants. Whether that approval covers the five-person rule, the
+  eligibility, consent and withdrawal criteria and the removal safeguards is
+  not yet confirmed; this research does not define those criteria.
+- Agreed release safeguards: a draft release is prepared monthly and
+  published only after owner approval in rettX admin; variants falling below
+  the threshold are removed automatically and the owner notified; manual
+  withholding persists until approved for return; an unconfirmed removal
+  pauses the affected public search while internal search continues.
+  Notification emails carry no variant or patient details. The existing
+  public search needs the same safeguards before replacement; they are not
+  assumed to exist today.
 - Few public MECP2-specific lookups exist; RettBASE, previously a reference
   point, is offline.
-- ClinVar assigns variation identifiers with public record pages. Shorthand
-  such as `R306C` alone is not enough to establish a match. The agreed
-  approach is to match locally against bulk public ClinVar data during
-  catalogue preparation, not send individual rettX variants or visitor
-  searches for matching. Verify normalised identity and review uncertain
-  cases; unmatched variants remain searchable without a link. Bulk-data
-  coverage still needs validation. ClinVar's presence does not by itself
-  establish pathogenicity.
-- The MVP is expected to reuse the existing rettxmutation normalisation
-  capabilities; change that library only if validation reveals a gap.
-- A useful initial release can be limited to exact variant notation,
-  transcript identification and source provenance. Expert-reviewed
-  explanations, evidence summaries and trials are explicitly deferred.
+- ClinVar matching and links were considered and are out of the initial
+  release; they remain potential future work. Visitor searches do not call
+  ClinVar, VariantValidator or any other external service.
+- The MVP is expected to reuse the existing rettxmutation parsing and
+  normalisation capabilities; change that library only if validation reveals
+  a gap. The version inspected during research is older than the version
+  pinned by the API. Deployed parser behaviour, including deletion parsing,
+  is unverified, and the older version may lose offset and coordinate
+  context. Parser correctness, position extraction, start/end correlation and
+  safe range and prediction behaviour are validation work, not established
+  facts.
+- Position search needs care: coordinate systems and transcripts must stay
+  separate; protein positions cannot be derived by dividing coding-DNA
+  positions by three; `*` is genetic notation (a protein stop, or a coding-DNA
+  3′ UTR position), not a wildcard; intronic offsets such as `c.306+1` are
+  distinct positions from `c.306`; and a residue such as `R306` must be
+  validated rather than assumed from an overlapping range. Downstream effects
+  of an upstream frameshift or stop can be shown only from a checked,
+  transcript-specific prediction, labelled as predicted.
+- A useful initial release can be limited to exact and position-based
+  lookup, transcript identification and source provenance, with
+  plain-language explanations and simple visuals built from expert-reviewed
+  reusable patterns and checked variant facts. Individually written variant
+  articles, evidence summaries and trials are explicitly deferred.
 - Families, clinicians and researchers need different levels of detail, but
   all audiences can share the same validated result without exposing
   patient data.
 - The site owner confirmed that `rettx.eu` is maintained in
   `rett-europe/wordpress` and production deployment is triggered from
   WordPress.com. The repository documentation describes a manually triggered
-  WordPress.com deployment after merge.
+  WordPress.com deployment after merge. The agreed page is English, at
+  `rettx.eu/variants/`.
 - The prior website gap check examined a different repository; its findings
   were discarded. A read-only gap analysis of `rett-europe/wordpress` has
   since been completed:
@@ -59,22 +82,25 @@
 
 ## Unresolved research
 
-- Operationalize the approved consent scope, withholding and withdrawal
-  rules; confirm the accountable release owner and cadence.
-- Validate bulk ClinVar coverage and define verification and re-checking,
-  including review of deletions, complex variants and equivalent notations.
-- Confirm the canonical route, supported languages and page-publication
-  process with the website repository.
+- Confirm that the existing privacy/legal approval covers the five-person
+  rule, the eligibility, consent and withdrawal criteria and the removal
+  safeguards; confirm the accountable release owner.
+- Verify how many variants are eligible under the five-person rule.
+- Complete expert review of the reusable explanation and visual patterns.
+- Validate the deployed rettxmutation behaviour, including deletions,
+  offsets and coordinate context, position extraction and start/end
+  correlation.
+- Confirm the page-publication process with the website repository.
 - Verify Iris app access and end-to-end fan-out to `wordpress`.
 - Decide direct cross-origin API access versus a same-origin website relay,
   and fix request limits, result limits, error shapes and cache rules in the
   shared contract, with acceptance examples for shorthand, transcript
-  ambiguity, deletions and complex notation.
+  ambiguity, positions, deletions and complex notation.
 - Verify the current Azure Search index generation and trigger, confirm the
   resource and refresh/cutover lifecycle for the dedicated public index, and
   inventory consumers of existing search behavior before changing it.
-- Validate the supported shorthand, HGVS forms, transcript resolution and
-  complex-variant coverage against the validated catalogue.
+- Validate the supported shorthand, HGVS forms, positions, transcript
+  resolution and complex-variant coverage against the validated catalogue.
 
 The read-only repo gap reports informed these outcomes. Private implementation
 inventories, code locations and operational details are intentionally not
