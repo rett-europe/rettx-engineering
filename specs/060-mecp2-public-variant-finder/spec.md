@@ -497,12 +497,14 @@ data show no invented diagram.
 #### Catalogue state and storage
 
 - **FR-036**: Eligibility MUST be recalculated, not tracked. Each run MUST
-  read the current patient records, apply the eligibility rule and count
-  distinct people per variant transiently. Runs MUST occur when the monthly
-  draft is prepared, when relevant patient data changes, and at least daily
-  as a backstop. Per-variant counts, patient identifiers, pseudonymous
-  person references and snapshots of per-person data MUST NOT be persisted
-  outside the patient records.
+  read the patient records, apply the eligibility rule and count distinct
+  people per variant transiently. A run MUST happen when the monthly draft
+  is prepared, after relevant patient-data changes, and periodically as a
+  reconciliation. Changes that arrive while a run is pending or in progress
+  MAY be combined into the next run rather than each starting a separate
+  full read. Per-variant counts, patient identifiers, pseudonymous person
+  references and snapshots of per-person data MUST NOT be persisted outside
+  the patient records.
 - **FR-037**: Only state that cannot be recomputed MUST be persisted: the
   owner's release decisions per variant (approved, withheld or awaiting
   review, with who decided and when) and admin data-gap review outcomes.
@@ -511,19 +513,42 @@ data show no invented diagram.
   transcript, the normalisation tool version, and the time and result of
   the last check), so that an unavailable external normalisation service
   does not block a release or a removal. The only eligibility value kept
-  MUST be whether the variant met the threshold at the last successful run,
-  and when; never a count.
+  MUST be whether the variant met the threshold at the last coherent run
+  (FR-041), and that run's data cut-off; never a count.
 - **FR-038**: Removals MUST NOT depend on external normalisation. A run that
-  fails or completes only partially MUST NOT add entries to, or otherwise
-  change, the published catalogue; if it leaves a required removal
-  unconfirmed, FR-023 applies. A manual withholding MUST NOT be overwritten
-  by a rebuild of variant facts.
+  fails, completes only partially or is not coherent (FR-041) MUST NOT add
+  entries to, mark a variant as eligible in, or otherwise widen the
+  published catalogue; if it leaves a required removal unconfirmed, FR-023
+  applies. A manual withholding MUST NOT be overwritten by a rebuild of
+  variant facts.
 - **FR-039**: The public search index MUST hold only approved, currently
   eligible entries and MUST be fully replaced at each release, including
   deletions, with no counts or prevalence. Automatic removals between
   releases MUST also be applied to it.
 - **FR-040**: "Normalised" MUST mean checked by VariantValidator through
   rettxmutation; "validated" or "confirmed" MUST mean an admin decision.
+- **FR-041**: Every eligibility run MUST record a data cut-off, the point in
+  the patient data its result describes, and MUST be able to show that no
+  relevant patient change, including a deletion, occurred between that
+  cut-off and the end of its read. A run that cannot show this is not
+  coherent: it MAY apply the removals it found, because removal is the safe
+  direction, but it MUST NOT record any variant as eligible or contribute to
+  a draft or publication, and another run MUST follow.
+- **FR-042**: Catalogue state changes MUST be serialised. At most one
+  eligibility run MAY commit at a time, and a run that has lost that
+  exclusivity, for example because it stalled, MUST NOT commit. Every commit,
+  owner decision and publication MUST be conditional on the catalogue state
+  it was based on; a result based on state that has since changed MUST be
+  rejected and redone, never merged over newer state. Immediately before the
+  public index is replaced, the publication MUST re-apply every removal and
+  withholding recorded since its draft was prepared, and the replacement
+  MUST NOT proceed if another was recorded after that re-application. An
+  owner's approval covers only the draft it was given for; it MUST NOT
+  publish entries a later coherent run found ineligible.
+- **FR-043**: An entry MUST stay public only while its eligibility was
+  confirmed by a coherent run within a maximum age, to be set with the
+  privacy/legal review. If no coherent run commits within that age, FR-023
+  applies to the affected public search.
 
 ### Out of Scope for the Initial Release
 
@@ -565,6 +590,12 @@ data show no invented diagram.
   entries visible.
 - An eligibility run fails part-way, or the external normalisation service
   is unavailable when a release or a removal is due.
+- Patient data changes while an eligibility run is reading it; two runs, or
+  a run and a publication, overlap; a run stalls and resumes after losing
+  exclusivity.
+- A removal or withholding is recorded while a new public index is being
+  built, or after the owner approved the draft it was built from.
+- No coherent run completes within the eligibility freshness limit.
 - The same person has separate patient records that are not yet marked as
   duplicates.
 - The old search address includes `q`, `limit`, other query parameters or a
@@ -585,8 +616,8 @@ data show no invented diagram.
   until its return is approved.
 - **Variant catalogue record**: The private, admin-only state for one
   variant: release decision, data-gap review outcome, variant-level facts,
-  re-check cache, and whether it met the threshold at the last successful
-  run. It holds no counts or person references.
+  re-check cache, and whether it met the threshold at the last coherent
+  run, with that run's data cut-off. It holds no counts or person references.
 - **Data-gap flag**: An admin-only marker that a coordinate or consequence
   could not be verified.
 - **Search result**: A match, ambiguity, no-match, unsupported-scope or
@@ -619,7 +650,10 @@ data show no invented diagram.
   continues. Storage tests show no counts or person references persist
   outside patient records, a failed or partial run leaves the published
   catalogue unchanged, and removals succeed while external normalisation is
-  unavailable.
+  unavailable. Concurrency tests show a run whose input changed during its
+  read adds nothing, an older or stalled run cannot overwrite newer state, a
+  removal or withholding recorded during publication is not lost, and an
+  expired freshness limit pauses public search.
 - **SC-006**: The legacy address reaches the new canonical page without
   forwarding search terms, query parameters or fragments, and the legacy
   search is not retired before all launch checks pass.
@@ -644,9 +678,12 @@ marked `ready` or the finder launches.
   record. It does not merge separate records for the same person; those
   depend on existing duplicate handling. Confirm that handling is adequate
   for the five-person rule before launch.
-- Run frequency and timing (on change, daily backstop) are design targets,
-  not verified guarantees. Confirm how quickly a required removal reaches
-  public search, and that a failed run reliably triggers the pause.
+- The reconciliation interval, the eligibility freshness limit and removal
+  latency are design targets to set with the privacy/legal review, not
+  verified guarantees. Confirm the patient data offers a dependable change
+  signal, covering deletions, for the coherence check in FR-041; how quickly
+  a required removal reaches public search; and that a failed, incoherent
+  or lapsed run reliably triggers the pause.
 - Complete expert review of the reusable explanation and visual patterns and
   of how predictions are labelled.
 - Verify how many variants are eligible under the five-person rule, and that

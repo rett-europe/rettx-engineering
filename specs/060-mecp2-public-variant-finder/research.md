@@ -41,6 +41,15 @@
   which is reserved for patient data and nearly at its container limit. The
   legacy `mutations` container in `rettxdb` is no longer read or written, is
   not reused, and its retirement is separate cleanup.
+- Recalculating eligibility needs a coherent view of patient data. A read
+  across many patient records is not, by itself, a point-in-time snapshot, so
+  each run records a data cut-off and checks that nothing relevant changed
+  during its read; a run that cannot show this may only remove. Runs and
+  publications are serialised through a catalogue version and expiring run
+  ownership, and removals and withholdings recorded during a publication are
+  re-applied before the index switches. A stale-eligibility limit makes the
+  design fail closed if runs stop succeeding. Whether the patient data offers
+  a change signal that also reveals deletions is still to be validated.
 - Few public MECP2-specific lookups exist; RettBASE, previously a reference
   point, is offline.
 - ClinVar matching and links were considered and are out of the initial

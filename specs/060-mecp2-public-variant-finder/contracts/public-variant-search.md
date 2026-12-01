@@ -189,6 +189,10 @@ metadata or unapproved fields.
   fully replaced at each release, deletions included; automatic removals
   apply between releases. It never holds counts, prevalence or person
   references.
+- Each publication reflects one coherent eligibility run plus every later
+  removal and withholding; an older result never replaces newer state. If
+  eligibility has not been confirmed within the freshness limit, public
+  search is paused rather than serving stale entries.
 
 ## Open Decisions
 

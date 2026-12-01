@@ -75,17 +75,43 @@ release and deferred to potential future work.
    validated.
 9. Eligibility is recalculated, not tracked. A release job reads patient
    records, applies eligibility and counts distinct people per variant in
-   memory, for the monthly draft, on relevant patient-data changes and
-   daily as a backstop. No counts, patient identifiers, pseudonymous
-   references or per-person snapshots are stored.
+   memory. No counts, patient identifiers, pseudonymous references or
+   per-person snapshots are stored. The catalogue follows one lifecycle,
+   stated identically in the spec 060 plan:
+   1. **Trigger**: monthly draft preparation, relevant patient-data changes
+      (combined while a run is pending or running), and periodic
+      reconciliation.
+   2. **Run**: take exclusive run ownership and note the current catalogue
+      version; record the data cut-off; read patient records and count
+      distinct people transiently.
+   3. **Coherence**: if relevant patient data, including deletions, changed
+      during the read, the run is not coherent. It may apply removals only,
+      and another run follows.
+   4. **Commit**: a coherent run commits its eligibility results as a new
+      catalogue version only if it still owns the run and the version is
+      unchanged; otherwise its result is discarded and redone.
+   5. **Removal**: removals are applied to public search at once, without
+      waiting for a release or external normalisation; if one cannot be
+      confirmed, the affected public search pauses.
+   6. **Draft and approval**: the monthly draft is built from a committed
+      version, and the owner approves that draft only.
+   7. **Publication**: a complete new index is built from the approved
+      draft; every removal and withholding recorded since the draft is
+      re-applied just before the switch, and the switch is abandoned and
+      retried if another arrives after that. On failure the previous index
+      stays.
+   8. **Freshness**: if no coherent run commits within the freshness limit
+      set with the privacy/legal review, public search pauses.
 10. Only state that cannot be recomputed is persisted: owner release
     decisions (approved, withheld or awaiting review, with who and when)
     and data-gap review outcomes, together with variant-level facts and a
     re-check cache (normalised names, positions and predictions per
     transcript, tool version, check time and result). Each record keeps only
-    whether the variant met the threshold at the last successful run, never
-    a count. Removals use the stored canonical key and do not wait for
-    external normalisation; a failed or partial run changes nothing public.
+    whether the variant met the threshold at the last coherent run and that
+    run's data cut-off, never a count. A single control record holds the
+    catalogue version and run ownership. Removals use the stored canonical
+    key and do not wait for external normalisation; a failed, partial or
+    incoherent run never widens what is public.
 11. This state lives in one new container, `variant_catalogue`, in the
     existing admin database `rettxadmindb` ([ADR 0013](0013-admin-data-dedicated-cosmos-database.md)),
     partitioned by canonical variant key and accessible only to the release

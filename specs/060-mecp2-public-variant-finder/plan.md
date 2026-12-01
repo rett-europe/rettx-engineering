@@ -40,7 +40,8 @@ behaviour to be validated)
 counts or person references are stored. A new private `variant_catalogue`
 container in the existing admin database `rettxadmindb` holds per-variant
 release decisions, data-gap review outcomes, variant facts and the re-check
-cache, partitioned by canonical variant key and accessible only to the release
+cache, plus one control record for the catalogue version and run ownership,
+partitioned by canonical variant key and accessible only to the release
 job and rettX admin. The separate public Azure AI Search index holds approved
 entries only and is fully replaced at each release. The legacy `mutations`
 container in `rettxdb` is not reused.
@@ -100,7 +101,7 @@ operationalized and website routing access is verified.
 | Public catalogue | Curated, versioned release of rettX-confirmed MECP2 variants meeting the five-person rule, variant-level only; draft prepared monthly, owner-approved | Privacy/legal coverage of the five-person rule and safeguards to confirm; release owner to confirm |
 | Catalogue safeguards | Automatic removal below threshold, persistent withholding, search pause and owner notification by email and in admin; also applied to the existing public search | To be built and verified; not assumed to exist |
 | Admin | `rettxadmin`: release approval, withholding, data-gap review and notifications | Proposed fan-out slice |
-| Catalogue state | Release job recalculates eligibility from patient records (monthly draft, on change, daily backstop) without storing counts or person references; durable per-variant state in a new `variant_catalogue` container in `rettxadmindb` | Decided in this draft; not built. `rettxdb` is patient data and nearly at its container limit |
+| Catalogue state | Release job recalculates eligibility from patient records without storing counts or person references, following the catalogue lifecycle below; durable per-variant state and one control record (catalogue version, run ownership) in a new `variant_catalogue` container in `rettxadmindb` | Decided in this draft; not built. `rettxdb` is patient data and nearly at its container limit |
 | Legacy `mutations` container | Not reused; retirement is separate cleanup, after the API's remaining connection to it is removed | Not part of this change |
 | ClinVar | Out of the initial release; potential future work | Not built |
 | Variant normalisation | Reuse existing rettxmutation capabilities | Deployed parser behaviour, deletion parsing and offset handling unverified; no library changes planned unless validation identifies a gap |
@@ -119,6 +120,40 @@ The implementation repositories own their stack-level choices. The public
 index is fed only from the approved release, never directly from live
 registry records. See
 [ADR 0017](../../docs/adr/0017-rettx-powered-mecp2-catalogue.md).
+
+### Catalogue Lifecycle
+
+Stated identically in ADR 0017 (decision 9) and required by FR-036 to FR-043:
+
+1. **Trigger**: monthly draft preparation, relevant patient-data changes
+   (combined while a run is pending or running), and periodic
+   reconciliation.
+2. **Run**: take exclusive run ownership and note the current catalogue
+   version; record the data cut-off; read patient records and count
+   distinct people transiently.
+3. **Coherence**: if relevant patient data, including deletions, changed
+   during the read, the run is not coherent. It may apply removals only,
+   and another run follows.
+4. **Commit**: a coherent run commits its eligibility results as a new
+   catalogue version only if it still owns the run and the version is
+   unchanged; otherwise its result is discarded and redone.
+5. **Removal**: removals are applied to public search at once, without
+   waiting for a release or external normalisation; if one cannot be
+   confirmed, the affected public search pauses.
+6. **Draft and approval**: the monthly draft is built from a committed
+   version, and the owner approves that draft only.
+7. **Publication**: a complete new index is built from the approved draft;
+   every removal and withholding recorded since the draft is re-applied
+   just before the switch, and the switch is abandoned and retried if
+   another arrives after that. On failure the previous index stays.
+8. **Freshness**: if no coherent run commits within the freshness limit set
+   with the privacy/legal review, public search pauses.
+
+Run ownership must expire, so a crashed run cannot block reconciliation, and
+a run whose ownership has expired must not commit. The patient-data change
+signal used for the coherence check, and whether it reveals deletions, must be
+validated before launch. The reconciliation interval, freshness limit and
+removal latency are targets, not verified guarantees.
 
 ## Proposed Sequence
 
@@ -146,8 +181,10 @@ registry records. See
    five-person eligibility with deduplication, monthly draft preparation,
    owner approval, automatic removal, withholding, pause and notifications.
    A failed publication must not expose a partial or mixed catalogue. A
-   failed or partial eligibility run must leave the published catalogue
-   unchanged, and removals must not wait for external normalisation.
+   failed, partial or incoherent eligibility run must not widen the
+   published catalogue, overlapping runs and publications must follow the
+   catalogue lifecycle, and removals must not wait for external
+   normalisation.
 6. **Build the public experience**: Implement complete and partial notation
    lookup, separated result groups, transcript ambiguity handling, not-found,
    unsupported-scope and paused states, reviewed explanations and visuals,
@@ -177,6 +214,11 @@ registry records. See
   results with and without a checked prediction, and unverified coordinates.
 - Refresh tests prove changed and removed entries reconcile, and failed
   refreshes do not publish partial state.
+- Concurrency tests prove a run whose input changed during its read adds
+  nothing, a stalled or older run cannot commit over newer state, a removal
+  or withholding recorded during publication survives the index switch,
+  approval of a superseded draft cannot publish a later-ineligible entry,
+  and an expired freshness limit pauses public search.
 - Storage tests prove no counts, patient identifiers or pseudonymous
   references persist in catalogue state, withholdings survive a rebuild of
   variant facts, and removals proceed while external normalisation is
