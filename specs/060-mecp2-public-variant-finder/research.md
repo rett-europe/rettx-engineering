@@ -27,11 +27,10 @@
   separate admin decision, and every new mutation starts as pending review.
   The stored patient mutations do not record which normalisation version was
   used, or when.
-- Existing counting does not meet the five-person rule. Platform statistics
-  count each patient once per variant but compute nothing durable; the
-  existing public search counts mutation records rather than people, has no
-  minimum, shows prevalence labels, does not exclude test or duplicate
-  records, keeps entries until explicitly deleted, and logs search terms.
+- Existing counting does not meet the five-person rule, and the existing
+  public search does not yet meet this spec's eligibility, removal and
+  query-privacy safeguards. The specific gaps have been passed to the
+  owning repository rather than recorded in this public document.
 - Storage decision: eligibility is recalculated in memory from patient
   records, never tracked, so withdrawal, deletion and duplicate merging need
   no reconciliation of stored counts or person references. Only owner
