@@ -41,7 +41,6 @@ labelled groups.
   "query_kind": "complete_variant",
   "catalogue_release": "<release identifier>",
   "published_at": "<release publication date>",
-  "position_search_may_be_incomplete": true,
   "groups": [
     {
       "kind": "exact",
@@ -63,8 +62,15 @@ labelled groups.
             {
               "system": "protein",
               "transcript": "<versioned transcript accession>",
-              "start": 304,
-              "end": 307,
+              "start": { "residue": 304 },
+              "end": { "residue": 307 },
+              "basis": "verified"
+            },
+            {
+              "system": "coding",
+              "transcript": "<versioned transcript accession>",
+              "start": { "region": "cds", "position": 910, "offset": 0 },
+              "end": { "region": "cds", "position": 921, "offset": 0 },
               "basis": "verified"
             }
           ],
@@ -85,34 +91,49 @@ labelled groups.
 `notations` may contain coding, genomic or protein notation only when that
 notation was validated by rettX curation. `names` lists every verified
 transcript-specific name of the same variant. Each position carries its
-coordinate system, transcript and a correlated `start`/`end` pair; protein
-positions are never derived arithmetically from coding-DNA positions.
-`basis` is `verified` or `predicted`; predictions are never presented as
-observed or as clinical outcomes. Unverified coordinates are omitted, not
-guessed. `position_search_may_be_incomplete` drives a generic note on the
-page and reveals nothing about specific entries. `ambiguity` describes any
-unresolved transcript or coordinate ambiguity. `explanation` is present only
-when a reviewed pattern and sufficient checked data exist; otherwise no
+coordinate system, transcript and a correlated `start`/`end` pair; each
+bound is a complete coordinate, never a bare number. A protein bound is a
+`residue` number. A coding-DNA bound carries `region` (`cds` for `c.N`,
+`utr5` for `c.-N`, `utr3` for `c.*N`), `position` and an intronic `offset`
+(`0` when exonic; `+1` in `c.306+1`). So `c.306` is
+`{cds, 306, 0}`, `c.306+1` is `{cds, 306, 1}` and `c.*306` is
+`{utr3, 306, 0}`; these never compare equal. Each pair belongs to one
+transcript and coordinate system and is never recombined with another.
+Protein positions are never derived arithmetically from coding-DNA positions.
+`basis` is `verified` or `predicted`. `predicted` is used only for checked,
+transcript-specific predictions; it is shown with a predicted label and never
+presented as observed or as a clinical outcome. Unchecked predictions and
+unverified coordinates are omitted, not guessed. `ambiguity` describes any
+unresolved transcript or coordinate ambiguity. `explanation` is present when
+a reviewed pattern applies and sufficient checked data exists; otherwise no
 diagram is drawn. The response carries no ClinVar identifier, link or
 classification and does not imply clinical effect.
+
+The note that position search may be incomplete is static page content. It
+is not carried in the response and does not vary with the query, the
+results or the catalogue release.
 
 ### Groups
 
 - `exact`: entries matching a complete variant query. Always listed first and
   never mixed with other groups.
 - `same_position_other_variant`: for a complete variant query with no exact
-  match, published variants at the same position, labelled as different
-  variants.
-- `protein_position`: entries whose verified protein position or inclusive
-  range contains the queried residue. For a residue-qualified query, only
+  match, all published variants at the same position, labelled as different
+  variants. Returned whenever such variants exist.
+- `protein_position`: entries whose verified or checked predicted protein
+  position or inclusive range contains the queried residue. Predicted
+  positions are labelled as predicted. For a residue-qualified query, only
   entries whose reference residue at that position is validated.
 - `coding_position`: entries whose verified coding-DNA position or inclusive
-  range contains the queried position.
+  range contains the queried position, compared on region, position and
+  offset together.
 - `related_notation`: for a bare number only, entries at distinct positions
   such as `c.306+1` or `c.*306`, labelled as not being c.306 matches.
-- `predicted_downstream`: upstream stops or frameshifts, returned only when a
-  checked, transcript-specific prediction supports the queried residue being
-  changed or absent in the predicted protein. Labelled as predicted.
+  Returned whenever such entries exist.
+- `predicted_downstream`: upstream stops or frameshifts, returned when, and
+  only when, a checked, transcript-specific prediction supports the queried
+  residue being changed or absent in the predicted protein. Labelled as
+  predicted.
 
 ## Outcomes
 
@@ -155,6 +176,11 @@ metadata or unapproved fields.
   externally.
 - Exact matches are never conflated with same-position, related-notation or
   predicted results.
+- No response field, value, ordering or timing distinguishes entries that
+  have an admin data-gap flag from entries that do not. The
+  incomplete-position note is the same for every query, result and release.
+- Coding-DNA coordinates are compared on transcript, region, position and
+  offset together; `c.306`, `c.306+1` and `c.*306` are never equal.
 - Ambiguity and service failure remain distinguishable from a unique match
   and from a no-match result.
 - Releases reconcile changed and removed entries. An unvalidated or failed

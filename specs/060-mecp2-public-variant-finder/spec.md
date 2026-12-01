@@ -1,9 +1,10 @@
 <!--
   Draft only. This spec does not fan out while status is `draft`.
   The rettx.eu website is maintained in rett-europe/wordpress. Its gap
-  analysis is complete and its fan-out slice is configured below. The owner
-  reports Iris access has been granted; verify that access and routing before
-  this spec is marked ready.
+  analysis is complete and its fan-out slice is declared below, but control
+  plane routing for that repository is not part of this change and is
+  unverified. The owner reports Iris access has been granted; verify that
+  access and routing before this spec is marked ready.
 
   The RettX control plane is public. This document states cross-repository
   outcomes only; private implementation inventories and operational details
@@ -109,10 +110,10 @@ VariantValidator or any other external service.
 The `rettx.eu` website is maintained in `rett-europe/wordpress`; production
 deployment is triggered from WordPress.com. A read-only gap review of that
 repository found no existing finder capability; the finder is new website
-work and must not reuse the site's registry statistics components. Website
-fan-out support is prepared in the control plane. The owner reports Iris app
-access has been granted; access and routing must be verified before marking
-this spec `ready`.
+work and must not reuse the site's registry statistics components. Control
+plane routing for website fan-out is not part of this change and has not been
+verified. The owner reports Iris app access has been granted; access and
+routing must be verified before marking this spec `ready`.
 
 ## Delivery Responsibilities
 
@@ -133,9 +134,10 @@ this spec `ready`.
 - **`rettxweb`** owns retirement of the legacy public search entry point once
   the replacement has passed its launch checks.
 
-The `wordpress` slice is included in this draft and in the proposed control
-plane fan-out configuration. Automated delivery also requires verified Iris
-app access, `ready` or `accepted` status and a merged spec PR. This draft does
+The `wordpress` slice is declared in this draft, but the control plane
+fan-out configuration does not yet route to that repository and routing is
+unverified. Automated delivery requires that routing, verified Iris app
+access, `ready` or `accepted` status and a merged spec PR. This draft does
 not authorize a live-site change, production deployment or fan-out.
 
 ## User Scenarios & Testing
@@ -196,8 +198,9 @@ each appears only in its correct, labelled group.
 
 1. **Given** a bare `306`, **When** a user searches, **Then** protein matches
    at residue 306 and coding-DNA matches at c.306 appear in separately
-   labelled groups, and `c.306+1` or `c.*306` appear, if at all, only in a
-   separate related-notation group, never as c.306 matches.
+   labelled groups, and published `c.306+1` or `c.*306` entries, when they
+   exist, appear in a separate related-notation group, never as c.306
+   matches.
 2. **Given** an explicitly qualified input such as `c.306+1` or `c.*306`,
    **When** a user searches, **Then** it matches its own distinct position
    only.
@@ -208,16 +211,20 @@ each appears only in its correct, labelled group.
    validated reference residue at 306 is arginine are returned as `R306`
    matches; an overlapping range does not by itself establish the reference
    residue.
-5. **Given** an upstream stop or frameshift, **When** a user searches a
-   downstream position, **Then** it appears only in a separate, labelled
-   predicted-downstream group, and only when a checked, transcript-specific
-   prediction supports that residue being changed or absent; otherwise it
-   does not appear.
-6. **Given** a published entry with a coordinate or consequence that could
+5. **Given** an entry with a checked predicted protein position, **When** a
+   user searches for that residue, **Then** it appears as a protein-position
+   match clearly labelled as predicted; an unchecked prediction does not
+   produce a match.
+6. **Given** an upstream stop or frameshift, **When** a user searches a
+   downstream position, **Then** it appears in a separate, labelled
+   predicted-downstream group when, and only when, a checked,
+   transcript-specific prediction supports that residue being changed or
+   absent.
+7. **Given** a published entry with a coordinate or consequence that could
    not be verified, **When** a user searches by its validated name or other
    verified positions, **Then** it is found; it is not returned for the
-   unverified position, and the finder shows a generic note that position
-   search may be incomplete.
+   unverified position. The finder shows the same generic note that position
+   search may be incomplete for every search, regardless of results.
 
 ### User Story 3 - Search without exposing personal or case data (Priority: P1)
 
@@ -433,14 +440,16 @@ data show no invented diagram.
 #### Position search and result groups
 
 - **FR-026**: For a complete variant query, exact matches MUST be shown
-  first. If none exists, other published variants at the same position MAY
-  be shown in a separate group, clearly labelled as different variants.
+  first. If none exists, other published variants at the same position MUST
+  be shown when any exist, in a separate group clearly labelled as different
+  variants.
   Full-variant exact matches MUST never be conflated with related or
   predicted results.
 - **FR-027**: A bare number MUST be matched separately against protein
   positions and coding-DNA positions, each in a clearly labelled group.
-  Notations such as `c.306+1` and `c.*306` MAY appear for a bare `306` only in
-  a separate related-notation group, never as c.306 coordinate matches.
+  Published variants with notations such as `c.306+1` and `c.*306` MUST be
+  returned for a bare `306` when they exist, only in a separate
+  related-notation group and never as c.306 coordinate matches.
   Explicitly qualified input MUST match only its own distinct position.
 - **FR-028**: Coordinate systems, transcript identity and each correlated
   start/end pair MUST be kept separate. A verified inclusive range MUST match
@@ -455,26 +464,32 @@ data show no invented diagram.
 - **FR-031**: Results MUST show the verified transcript-specific names,
   including each verified name of the same variant on another transcript
   where supported, and MUST disclose any unresolved ambiguity.
-- **FR-032**: Checked predicted protein-position annotations MAY be shown
-  with a clear predicted label. They MUST NOT be presented as observed or as
-  established clinical outcomes.
-- **FR-033**: For an upstream stop or frameshift, a position search MAY
-  return it in a separate predicted-downstream group only when a checked,
-  transcript-specific prediction supports the queried residue being changed
-  or absent in the predicted protein. The start of an upstream frameshift
-  alone MUST NOT be used to assert that a downstream residue changed, and no
-  unsupported deletion or clinical consequence may be inferred.
+- **FR-032**: Where a checked predicted protein-position annotation exists,
+  it MUST be shown and used for protein-position matching, with a clear
+  predicted label. It MUST NOT be presented as observed or as an established
+  clinical outcome. Unchecked predictions MUST NOT be shown or matched.
+- **FR-033**: For an upstream stop or frameshift, a position search MUST
+  return it in a separate predicted-downstream group when, and only when, a
+  checked, transcript-specific prediction supports the queried residue being
+  changed or absent in the predicted protein. The start of an upstream
+  frameshift alone MUST NOT be used to assert that a downstream residue
+  changed, and no unsupported deletion or clinical consequence may be
+  inferred.
 - **FR-034**: If an eligible variant has a validated name but a coordinate or
   consequence cannot be verified, it MUST remain searchable by its validated
   name and other verified positions, MUST NOT be returned for unsupported
   position matches, and MUST be flagged for admin review. The page MUST show
   a generic, non-case-specific note that position search may be incomplete.
+  The note MUST be identical for every query, result and catalogue release,
+  and its presence, wording or placement MUST NOT depend on whether any
+  entry has a data gap.
 
 #### Explanations and visuals
 
-- **FR-035**: Where supported by verified data, results SHOULD include a
-  plain-language explanation and a simple visual in the first release.
-  Reusable explanation and visual patterns MUST be expert-reviewed, and each
+- **FR-035**: Where an expert-reviewed pattern applies and the variant's
+  checked data supports it, results in the first release MUST include a
+  plain-language explanation and a simple visual. Reusable explanation and
+  visual patterns MUST be expert-reviewed, and each
   variant's displayed facts MUST be checked against its validated record.
   Predictions MUST be labelled. A diagram MUST NOT be drawn when data is
   insufficient. Individually written articles per variant are not required.
@@ -525,8 +540,9 @@ data show no invented diagram.
 
 - **Catalogue entry**: A rettX-confirmed MECP2 variant meeting the
   five-person rule, with its validated transcript-specific notation,
-  verified positions per coordinate system and transcript, optional labelled
-  predictions and optional reviewed explanation and visual. It carries no
+  verified positions and checked labelled predictions per coordinate system
+  and transcript (coding-DNA positions including region and intronic
+  offset), and a reviewed explanation and visual where supported. It carries no
   case information.
 - **Catalogue release**: A monthly-prepared, owner-approved, versioned
   publication of the eligible entries, excluding withheld variants.
@@ -586,10 +602,10 @@ marked `ready` or the finder launches.
   of how predictions are labelled.
 - Verify how many variants are eligible under the five-person rule, and that
   their names and positions are verified, before launch.
-- The rettxmutation version deployed with the API differs from the version
-  inspected during research, and its deployed behaviour is unverified,
-  including deletion parsing; the older version may lose offset and
-  coordinate context. Parser correctness, position extraction, start/end
+- The rettxmutation version inspected during research differs from the
+  API's dependency pin. Which version is deployed, and its behaviour, are
+  unverified, including deletion parsing; the inspected version may lose
+  offset and coordinate context. Parser correctness, position extraction, start/end
   correlation, and safe range and prediction behaviour are validation work,
   not established facts.
 - The existing internal search may serve consumers beyond this public

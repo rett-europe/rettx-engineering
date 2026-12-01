@@ -25,7 +25,8 @@ variant-level disclosure has been confirmed by the user; whether it covers
 the five-person rule and removal safeguards, the accountable release owner,
 expert review, eligible catalogue coverage, parser validation and the
 public-index lifecycle remain to be resolved. The owner reports Iris has
-been granted WordPress access; routing remains to be verified. This draft does
+been granted WordPress access; control-plane routing to that repository is not
+part of this change and remains unverified. This draft does
 not authorize a live-site change, production deployment, index operation or
 fan-out.
 
@@ -97,7 +98,7 @@ operationalized and website routing access is verified.
 | Variant normalisation | Reuse existing rettxmutation capabilities | Deployed parser behaviour, deletion parsing and offset handling unverified; no library changes planned unless validation identifies a gap |
 | Public search | Dedicated Azure AI Search index over only the published release; return allowlisted notation, transcript, verified positions and labelled predictions in separate result groups | API/index contract is provisional |
 | Existing internal search | Continue serving its confirmed internal consumers | Do not alter during public cutover |
-| Public page | `rett-europe/wordpress`: English search experience at `rettx.eu/variants/`, RettX look and feel, reviewed explanations and visuals | WordPress.com deployment confirmed; gap analysis done (new work, est. 3–5 days); Iris access reported granted, fan-out changes drafted and routing unverified |
+| Public page | `rett-europe/wordpress`: English search experience at `rettx.eu/variants/`, RettX look and feel, reviewed explanations and visuals | WordPress.com deployment confirmed; gap analysis done (new work, est. 3–5 days); Iris access reported granted; control-plane routing not in this change and unverified |
 | Legacy entry point | Migration to the canonical public page after launch gates, without search terms, query parameters or fragments | Cutover not authorized |
 
 The canonical public page is `rettx.eu/variants/`; its publication must be
@@ -123,8 +124,9 @@ registry records. See
    this spec. Verify the current Azure Search index-generation trigger and
    data flow, and inventory consumers before changes. Confirm the resource and
    publication lifecycle for the dedicated public index.
-3. **Prepare routing and review**: Control-plane routing and the scoped
-   `wordpress` fan-out slice are drafted. Verify the granted Iris app access
+3. **Prepare routing and review**: Add control-plane routing for the scoped
+   `wordpress` fan-out slice, which this change does not include. Verify the
+   granted Iris app access
    and test the route before readiness. Assess any
    `rettxinfra` slice. Complete repo reviews and other readiness decisions
    before the spec is marked ready and merged.
@@ -180,8 +182,8 @@ registry records. See
 - Who is the accountable owner approving each monthly release?
 - How many variants are eligible, and are their names and positions verified?
 - Has expert review of the explanation and visual patterns been completed?
-- Does the deployed rettxmutation version parse deletions and preserve
-  offsets and coordinate context correctly?
+- Which rettxmutation version is deployed, and does it parse deletions and
+  preserve offsets and coordinate context correctly?
 - Has Iris access to `wordpress` and end-to-end routing been verified?
 - How is the existing Azure Search index built and triggered, which consumers
   depend on it, and which resource and refresh/cutover lifecycle will serve the

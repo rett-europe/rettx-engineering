@@ -30,8 +30,9 @@
 - The MVP is expected to reuse the existing rettxmutation parsing and
   normalisation capabilities; change that library only if validation reveals
   a gap. The version inspected during research is older than the version
-  pinned by the API. Deployed parser behaviour, including deletion parsing,
-  is unverified, and the older version may lose offset and coordinate
+  pinned in the API's requirements; the version actually deployed is
+  unverified. Parser behaviour, including deletion parsing, is unverified,
+  and the inspected version may lose offset and coordinate
   context. Parser correctness, position extraction, start/end correlation and
   safe range and prediction behaviour are validation work, not established
   facts.
@@ -76,9 +77,10 @@
   - Rough website effort, once the shared contract is stable: three to five
     engineering days including accessibility and acceptance testing.
 - Control-plane changes for the `wordpress` route, fan-out allow-list, triage
-  mapping and local delivery accounting are drafted; the route label has been
-  created. The owner reports Iris app access has been granted; automated issue
-  creation remains unverified.
+  mapping and local delivery accounting were drafted outside this change and
+  are not included in it; the route label has been reported as created. The
+  owner reports Iris app access has been granted; routing and automated issue
+  creation remain unverified.
 
 ## Unresolved research
 
