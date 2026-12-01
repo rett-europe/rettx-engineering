@@ -42,6 +42,15 @@ fanout:
       data gaps, and receive in-app notifications of automatic removals and
       search pauses. Notifications must not reveal variant or patient details
       outside the authenticated admin view.
+  - repo: rettxinfra
+    summary: |
+      Provide the private, admin-owned storage for durable catalogue state
+      (owner release decisions, manual withholdings, data-gap review
+      outcomes, checked variant facts and catalogue control state) in the
+      admin data store, never the patient data store, with access limited to
+      the catalogue release job and rettX admin. Provide a separate public
+      search index that holds approved entries only. Store no patient
+      references or counts.
   - repo: wordpress
     summary: |
       Build the RettX-branded, English MECP2 finder at rettx.eu/variants/.
