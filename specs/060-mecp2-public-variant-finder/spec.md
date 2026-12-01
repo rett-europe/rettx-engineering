@@ -15,7 +15,7 @@
 spec_id: "060"
 slug: "mecp2-public-variant-finder"
 title: "A rettX-powered MECP2 variant finder on rettx.eu"
-status: draft   # draft | ready | accepted | superseded
+status: ready   # draft | ready | accepted | superseded
 authored: "2026-11-22"
 author: "perocha"
 source_issue: ""
