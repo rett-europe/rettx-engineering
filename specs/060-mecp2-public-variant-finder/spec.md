@@ -494,6 +494,37 @@ data show no invented diagram.
   Predictions MUST be labelled. A diagram MUST NOT be drawn when data is
   insufficient. Individually written articles per variant are not required.
 
+#### Catalogue state and storage
+
+- **FR-036**: Eligibility MUST be recalculated, not tracked. Each run MUST
+  read the current patient records, apply the eligibility rule and count
+  distinct people per variant transiently. Runs MUST occur when the monthly
+  draft is prepared, when relevant patient data changes, and at least daily
+  as a backstop. Per-variant counts, patient identifiers, pseudonymous
+  person references and snapshots of per-person data MUST NOT be persisted
+  outside the patient records.
+- **FR-037**: Only state that cannot be recomputed MUST be persisted: the
+  owner's release decisions per variant (approved, withheld or awaiting
+  review, with who decided and when) and admin data-gap review outcomes.
+  Alongside them, each variant MUST keep its variant-level facts and a
+  re-check cache (normalised names, positions and predictions per
+  transcript, the normalisation tool version, and the time and result of
+  the last check), so that an unavailable external normalisation service
+  does not block a release or a removal. The only eligibility value kept
+  MUST be whether the variant met the threshold at the last successful run,
+  and when; never a count.
+- **FR-038**: Removals MUST NOT depend on external normalisation. A run that
+  fails or completes only partially MUST NOT add entries to, or otherwise
+  change, the published catalogue; if it leaves a required removal
+  unconfirmed, FR-023 applies. A manual withholding MUST NOT be overwritten
+  by a rebuild of variant facts.
+- **FR-039**: The public search index MUST hold only approved, currently
+  eligible entries and MUST be fully replaced at each release, including
+  deletions, with no counts or prevalence. Automatic removals between
+  releases MUST also be applied to it.
+- **FR-040**: "Normalised" MUST mean checked by VariantValidator through
+  rettxmutation; "validated" or "confirmed" MUST mean an admin decision.
+
 ### Out of Scope for the Initial Release
 
 - Individually written articles for each variant; reusable, expert-reviewed
@@ -532,6 +563,10 @@ data show no invented diagram.
   withdraws, or a required removal cannot be confirmed.
 - A refresh fails, has unclassified gene identity, or would leave stale
   entries visible.
+- An eligibility run fails part-way, or the external normalisation service
+  is unavailable when a release or a removal is due.
+- The same person has separate patient records that are not yet marked as
+  duplicates.
 - The old search address includes `q`, `limit`, other query parameters or a
   fragment.
 - A visitor expects a language other than English.
@@ -548,6 +583,10 @@ data show no invented diagram.
   publication of the eligible entries, excluding withheld variants.
 - **Withholding**: An owner decision to keep a variant out of public search
   until its return is approved.
+- **Variant catalogue record**: The private, admin-only state for one
+  variant: release decision, data-gap review outcome, variant-level facts,
+  re-check cache, and whether it met the threshold at the last successful
+  run. It holds no counts or person references.
 - **Data-gap flag**: An admin-only marker that a coordinate or consequence
   could not be verified.
 - **Search result**: A match, ambiguity, no-match, unsupported-scope or
@@ -577,7 +616,10 @@ data show no invented diagram.
 - **SC-005**: Safeguard tests show additions await owner approval, a variant
   below threshold is removed and the owner notified, withholdings persist,
   and an unconfirmed removal pauses public search while internal search
-  continues.
+  continues. Storage tests show no counts or person references persist
+  outside patient records, a failed or partial run leaves the published
+  catalogue unchanged, and removals succeed while external normalisation is
+  unavailable.
 - **SC-006**: The legacy address reaches the new canonical page without
   forwarding search terms, query parameters or fragments, and the legacy
   search is not retired before all launch checks pass.
@@ -598,6 +640,13 @@ marked `ready` or the finder launches.
   withholding and pause safeguards. Do not invent criteria.
 - Confirm the accountable owner who approves each monthly release in rettX
   admin.
+- Counting distinct people per variant removes repeats within one patient
+  record. It does not merge separate records for the same person; those
+  depend on existing duplicate handling. Confirm that handling is adequate
+  for the five-person rule before launch.
+- Run frequency and timing (on change, daily backstop) are design targets,
+  not verified guarantees. Confirm how quickly a required removal reaches
+  public search, and that a failed run reliably triggers the pause.
 - Complete expert review of the reusable explanation and visual patterns and
   of how predictions are labelled.
 - Verify how many variants are eligible under the five-person rule, and that

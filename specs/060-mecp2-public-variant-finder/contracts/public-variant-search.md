@@ -185,6 +185,10 @@ metadata or unapproved fields.
   and from a no-match result.
 - Releases reconcile changed and removed entries. An unvalidated or failed
   refresh is not published as a successful release.
+- The public index holds only approved, currently eligible entries and is
+  fully replaced at each release, deletions included; automatic removals
+  apply between releases. It never holds counts, prevalence or person
+  references.
 
 ## Open Decisions
 

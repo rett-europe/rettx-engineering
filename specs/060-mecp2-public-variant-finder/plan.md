@@ -36,8 +36,14 @@ fan-out.
 **Primary Dependencies**: Existing RettX public-site, admin and search
 capabilities, and existing rettxmutation parsing and normalisation (deployed
 behaviour to be validated)
-**Storage**: A versioned public catalogue and a separate Azure AI Search
-index for public lookup
+**Storage**: Eligibility is recalculated in memory from patient records; no
+counts or person references are stored. A new private `variant_catalogue`
+container in the existing admin database `rettxadmindb` holds per-variant
+release decisions, data-gap review outcomes, variant facts and the re-check
+cache, partitioned by canonical variant key and accessible only to the release
+job and rettX admin. The separate public Azure AI Search index holds approved
+entries only and is fully replaced at each release. The legacy `mutations`
+container in `rettxdb` is not reused.
 **Testing**: Catalogue eligibility and validation, release and safeguard
 tests, public contract tests, position-search tests, privacy checks,
 refresh/reconciliation tests, UI accessibility and redirect verification
@@ -94,6 +100,8 @@ operationalized and website routing access is verified.
 | Public catalogue | Curated, versioned release of rettX-confirmed MECP2 variants meeting the five-person rule, variant-level only; draft prepared monthly, owner-approved | Privacy/legal coverage of the five-person rule and safeguards to confirm; release owner to confirm |
 | Catalogue safeguards | Automatic removal below threshold, persistent withholding, search pause and owner notification by email and in admin; also applied to the existing public search | To be built and verified; not assumed to exist |
 | Admin | `rettxadmin`: release approval, withholding, data-gap review and notifications | Proposed fan-out slice |
+| Catalogue state | Release job recalculates eligibility from patient records (monthly draft, on change, daily backstop) without storing counts or person references; durable per-variant state in a new `variant_catalogue` container in `rettxadmindb` | Decided in this draft; not built. `rettxdb` is patient data and nearly at its container limit |
+| Legacy `mutations` container | Not reused; retirement is separate cleanup, after the API's remaining connection to it is removed | Not part of this change |
 | ClinVar | Out of the initial release; potential future work | Not built |
 | Variant normalisation | Reuse existing rettxmutation capabilities | Deployed parser behaviour, deletion parsing and offset handling unverified; no library changes planned unless validation identifies a gap |
 | Public search | Dedicated Azure AI Search index over only the published release; return allowlisted notation, transcript, verified positions and labelled predictions in separate result groups | API/index contract is provisional |
@@ -137,7 +145,9 @@ registry records. See
 5. **Build and verify the catalogue lifecycle**: Validate gene identity,
    five-person eligibility with deduplication, monthly draft preparation,
    owner approval, automatic removal, withholding, pause and notifications.
-   A failed publication must not expose a partial or mixed catalogue.
+   A failed publication must not expose a partial or mixed catalogue. A
+   failed or partial eligibility run must leave the published catalogue
+   unchanged, and removals must not wait for external normalisation.
 6. **Build the public experience**: Implement complete and partial notation
    lookup, separated result groups, transcript ambiguity handling, not-found,
    unsupported-scope and paused states, reviewed explanations and visuals,
@@ -167,6 +177,10 @@ registry records. See
   results with and without a checked prediction, and unverified coordinates.
 - Refresh tests prove changed and removed entries reconcile, and failed
   refreshes do not publish partial state.
+- Storage tests prove no counts, patient identifiers or pseudonymous
+  references persist in catalogue state, withholdings survive a rebuild of
+  variant facts, and removals proceed while external normalisation is
+  unavailable.
 - Privacy tests verify synthetic query terms do not reach URLs, browser
   storage, analytics, logs or error reports.
 - UI checks cover transcript-qualified notation, shorthand, deletions,
@@ -180,6 +194,8 @@ registry records. See
 - Does the existing privacy/legal approval cover the five-person rule, the
   eligibility, consent and withdrawal criteria, and the removal safeguards?
 - Who is the accountable owner approving each monthly release?
+- Is existing duplicate-record handling adequate for counting distinct
+  people, and how quickly does a required removal reach public search?
 - How many variants are eligible, and are their names and positions verified?
 - Has expert review of the explanation and visual patterns been completed?
 - Which rettxmutation version is deployed, and does it parse deletions and

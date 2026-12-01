@@ -73,6 +73,27 @@ release and deferred to potential future work.
    gap. The deployed version's behaviour, including deletion parsing and
    preservation of offsets and coordinate context, is unverified and must be
    validated.
+9. Eligibility is recalculated, not tracked. A release job reads patient
+   records, applies eligibility and counts distinct people per variant in
+   memory, for the monthly draft, on relevant patient-data changes and
+   daily as a backstop. No counts, patient identifiers, pseudonymous
+   references or per-person snapshots are stored.
+10. Only state that cannot be recomputed is persisted: owner release
+    decisions (approved, withheld or awaiting review, with who and when)
+    and data-gap review outcomes, together with variant-level facts and a
+    re-check cache (normalised names, positions and predictions per
+    transcript, tool version, check time and result). Each record keeps only
+    whether the variant met the threshold at the last successful run, never
+    a count. Removals use the stored canonical key and do not wait for
+    external normalisation; a failed or partial run changes nothing public.
+11. This state lives in one new container, `variant_catalogue`, in the
+    existing admin database `rettxadmindb` ([ADR 0013](0013-admin-data-dedicated-cosmos-database.md)),
+    partitioned by canonical variant key and accessible only to the release
+    job and rettX admin. It is not placed in `rettxdb`, which holds patient
+    data and is nearly at its container limit. The legacy `mutations`
+    container is not reused; its retirement is separate cleanup.
+12. "Normalised" means checked by VariantValidator through rettxmutation;
+    "validated" or "confirmed" means an admin decision.
 
 This decision remains **proposed** until the privacy/legal coverage of the
 five-person rule and removal safeguards, the release owner, expert review,
@@ -103,6 +124,10 @@ access and routing, and the public index lifecycle are confirmed in spec 060.
   evidence themselves.
 - Some variants may have unverifiable coordinates, so position search may be
   incomplete; this is disclosed generically.
+- Each eligibility run reads patient records, which costs throughput but
+  keeps person-linked data in one place. Distinct-person counting relies on
+  existing duplicate-record handling for separate records of one person.
+- Retiring the legacy `mutations` container is left as separate cleanup.
 
 ## Alternatives Considered
 
@@ -120,6 +145,19 @@ leave, and there would be no review before publication.
 
 Rejected. Variants held by very few people carry a higher re-identification
 risk.
+
+### Store counts or person references for each variant
+
+Rejected. Stored counts or pseudonymous references would need reconciling on
+every withdrawal, deletion and duplicate merge, could drift above the true
+number, and would create a second store of person-linked data. Recalculating
+from patient records avoids both.
+
+### Store catalogue state in `rettxdb` or reuse the legacy `mutations` container
+
+Rejected. `rettxdb` is reserved for patient data and is nearly at its
+container limit; the legacy container holds older report-linked records of a
+different kind. The admin database already exists for admin-owned state.
 
 ### Link to ClinVar in the initial release
 

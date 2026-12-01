@@ -22,6 +22,25 @@
   Notification emails carry no variant or patient details. The existing
   public search needs the same safeguards before replacement; they are not
   assumed to exist today.
+- Terminology: patient mutations are *normalised* by VariantValidator
+  through rettxmutation when they are added; *validated* (confirmed) is a
+  separate admin decision, and every new mutation starts as pending review.
+  The stored patient mutations do not record which normalisation version was
+  used, or when.
+- Existing counting does not meet the five-person rule. Platform statistics
+  count each patient once per variant but compute nothing durable; the
+  existing public search counts mutation records rather than people, has no
+  minimum, shows prevalence labels, does not exclude test or duplicate
+  records, keeps entries until explicitly deleted, and logs search terms.
+- Storage decision: eligibility is recalculated in memory from patient
+  records, never tracked, so withdrawal, deletion and duplicate merging need
+  no reconciliation of stored counts or person references. Only owner
+  release decisions, data-gap review outcomes, variant facts and a re-check
+  cache are persisted, in a new `variant_catalogue` container in the admin
+  database `rettxadmindb` (ADR 0013), not in the patient database `rettxdb`,
+  which is reserved for patient data and nearly at its container limit. The
+  legacy `mutations` container in `rettxdb` is no longer read or written, is
+  not reused, and its retirement is separate cleanup.
 - Few public MECP2-specific lookups exist; RettBASE, previously a reference
   point, is offline.
 - ClinVar matching and links were considered and are out of the initial
@@ -88,6 +107,9 @@
   rule, the eligibility, consent and withdrawal criteria and the removal
   safeguards; confirm the accountable release owner.
 - Verify how many variants are eligible under the five-person rule.
+- Confirm existing duplicate-record handling is adequate for counting
+  distinct people, and measure how quickly a required removal reaches
+  public search.
 - Complete expert review of the reusable explanation and visual patterns.
 - Validate the deployed rettxmutation behaviour, including deletions,
   offsets and coordinate context, position extraction and start/end
