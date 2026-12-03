@@ -17,9 +17,10 @@ longer apply. The protein map remains for orientation.
   variant. Publication reveals that at least two participants share it;
   privacy/legal review must consider inference by people who know another
   carrier and linkage across successive snapshots.
-- Counting unit: the DPO accepted record-based counting on 2026-12-02,
-  including possible undetected duplicates. With a threshold of 2 an
-  undetected duplicate could let one person qualify; review must decide
+- Counting unit: distinct people (owner decision 2026-12-03), replacing
+  the record-based basis the DPO accepted on 2026-12-02. Flagged for DPO
+  review: with a threshold of 2 an undetected duplicate record could let
+  one person qualify; review must decide
   whether that is acceptable or person-level deduplication is required.
 - Snapshot age: draft proposal of 30 days from approval.
 - Participant withdrawal: draft proposal that a withdrawal manually

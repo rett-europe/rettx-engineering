@@ -188,11 +188,14 @@ Identifiers are retained from earlier revisions for traceability.
   rettX-confirmed (FR-040) and held by at least the approved minimum number
   of distinct people. **Draft proposal: 2. Requires privacy/legal review.**
   Distinct people MUST be counted transiently; transcript spellings MUST NOT
-  multiply a person's contribution. The DPO accepted record-based counting
-  on 2026-12-02, including possible undetected duplicates; whether that
-  policy satisfies a "distinct people" threshold, given that an undetected
-  duplicate could let one person meet a threshold of 2, MUST be resolved in
-  the same review. Consent criteria require privacy/legal approval.
+  multiply a person's contribution. The counting basis is distinct people
+  (owner decision, 2026-12-03), replacing the record-based basis the DPO
+  accepted on 2026-12-02. Records known to be duplicates of the same person
+  count once. **Flagged for DPO review:** an undetected duplicate record
+  could make one person appear as two and so meet a threshold of 2; the
+  review must decide whether that residual risk is acceptable or further
+  deduplication is required before launch. Consent criteria require
+  privacy/legal approval.
 - **FR-003**: Public output MUST contain only published variant entries
   (verified names per transcript, verified and labelled predicted
   positions, reviewed domain), calculation assumptions and snapshot
@@ -355,8 +358,8 @@ Identifiers are retained from earlier revisions for traceability.
 
 - Threshold: draft proposal of at least 2 distinct people, evaluated at
   preparation (FR-002); privacy/legal review required.
-- Counting unit: reconcile the accepted record-based policy with a
-  distinct-person threshold (FR-002).
+- Counting unit: distinct people; undetected-duplicate risk flagged for
+  DPO review (FR-002).
 - Reference: e2, with reviewed e1 correspondence and an explicit default
   for transcript-free coding input (proposed: NM_004992).
 - Predicted protein notation: labelled as predicted, not observed.
@@ -408,9 +411,12 @@ separately decided; and changes to internal search consumers.
 ## Decisions and launch gates
 
 **Decided direction**: variant-level search of rettX-confirmed variants by
-exact notation and by position; protein-map placement; no counts or case
-details; no ClinVar; owner-approved snapshots without automatic approval;
-direct-URL pilot; in-app notifications for MVP.
+exact notation and by position; protein-map placement with published
+positions marked by presence only and no share chart; a non-matching exact
+query returns "no match" only, without same-position fallback; distinct
+people as the threshold counting basis; no counts or case details; no
+ClinVar; owner-approved snapshots without automatic approval; direct-URL
+pilot; in-app notifications for MVP (owner decisions, 2026-12-03).
 
 **Draft proposals, not approved**: minimum of 2 distinct people per
 published variant; maximum snapshot age of 30 days; participant withdrawal
@@ -418,8 +424,8 @@ manually reflected in rettX takes effect at the next owner-approved
 snapshot. The threshold and withdrawal timing are explicitly flagged for
 privacy/legal review.
 
-**Before `ready`**: privacy/legal and DPO review of the threshold, counting
-unit, snapshot age, owner and participant withdrawal timing and consent
+**Before `ready`**: privacy/legal and DPO review of the threshold, the
+undetected-duplicate risk under distinct-person counting, snapshot age, owner and participant withdrawal timing and consent
 criteria; clinical/reference and parser correctness; default reference and
 placement assumptions; domain labels and disclaimer; accountable owner;
 feedback channel; rate limits; legacy retirement; website routing/access

@@ -36,8 +36,9 @@ map for orientation and drops the rounded-share histogram.
 3. Publish only rettX-confirmed variants held by at least the approved
    minimum of distinct people at preparation. **Draft proposal: 2,
    requiring privacy/legal review.** Counting is transient; no counts or
-   person references are persisted. Reconciling the accepted record-based
-   counting policy with a distinct-person threshold is part of that review.
+   person references are persisted. The counting basis is distinct people;
+   the risk that an undetected duplicate record lets one person meet the
+   threshold is flagged for DPO review.
 4. Search reads only the served snapshot, never live registry data, and
    makes no external call. Prepare drafts manually or monthly; never
    approve automatically. Each served snapshot needs owner approval of its
@@ -72,7 +73,7 @@ map for orientation and drops the rounded-share histogram.
    query material only after launch checks and the decision to end the
    pilot.
 
-This ADR remains **proposed**. The threshold, counting unit, snapshot age,
+This ADR remains **proposed**. The threshold, duplicate risk, snapshot age,
 withdrawal timings, consent criteria, clinical review, accountable owner,
 parser/reference validation and website routing and publication gates
 remain those of spec 060. Neither this revision nor the draft spec

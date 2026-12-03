@@ -3,8 +3,9 @@
 **Status**: Proposed outcomes, not a record of downstream delivery
 **Spec**: [spec.md](spec.md)
 
-- [ ] Privacy/legal review of the draft 2-person threshold, counting unit
-      (record-based vs distinct people), 30-day maximum age, consent
+- [ ] Privacy/legal review of the draft 2-person threshold, DPO review of
+      the undetected-duplicate risk under distinct-person counting,
+      30-day maximum age, consent
       criteria and owner/participant withdrawal timing (draft: next
       owner-approved snapshot).
 - [ ] Confirm clinical reference conversion, transcript default,
