@@ -12,10 +12,12 @@ variants at that position. Results sit on the protein map with reviewed
 domain labels and never show counts or case details. The aggregate
 share histogram of the previous revision is dropped.
 
-Draft proposals, not approved: at least 2 distinct people per published
-variant; 30-day maximum snapshot age; participant withdrawal manually
-reflected in rettX takes effect at the next owner-approved snapshot. The
-threshold and withdrawal timing are flagged for privacy/legal review.
+Eligibility uses the DPO-approved `validated-record-v1` policy: at least 2
+distinct non-duplicate records per published variant, counting records
+rather than verified people. The maximum snapshot age is 720 hours
+(30 days), confirmed by the DPO. Still a draft proposal: participant
+withdrawal manually reflected in rettX takes effect at the next
+owner-approved snapshot, flagged for privacy/legal review.
 
 This is a cross-repository outcome plan. No delivery or deployment is
 claimed here.
@@ -37,15 +39,16 @@ See the [public contract](contracts/public-variant-search.md) and
 ## Snapshot lifecycle
 
 1. **Prepare** manually or monthly, without publication. Read validated
-   records, count distinct people per variant transiently and keep
-   variants meeting the approved threshold, minus owner withholdings.
+   records, count distinct non-duplicate records per variant transiently
+   (`validated-record-v1`) and keep variants with at least 2, minus owner
+   withholdings.
 2. **Check** the data cut-off and absence of relevant changes during the
    read, including deletions. Failed, partial or incoherent preparation
    cannot become reviewable.
 3. **Review** the exact draft version in admin, including additions and
    removals. The owner approves or rejects it; stale decisions are refused.
 4. **Serve** only an approved, verified snapshot within its maximum age
-   (draft: 30 days). A newer draft does not change the served snapshot.
+   (720 hours, 30 days). A newer draft does not change the served snapshot.
 5. **Withdraw or expire** by immediately stopping serving and notifying
    the owner in admin.
 

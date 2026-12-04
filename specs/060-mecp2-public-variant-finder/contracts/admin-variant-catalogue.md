@@ -36,9 +36,11 @@ Approval, rejection, withholding and withdrawal are audited with actor,
 item, time and outcome. Concurrent decisions must not overwrite newer
 state. Errors must not echo submitted values and must not be success-shaped.
 
-Draft proposals under privacy/legal review, not approved rules: a
-threshold of at least 2 distinct people per variant; a 30-day maximum
-snapshot age; and, after a participant withdrawal is manually reflected in
-rettX, the variant remaining in the current release until the next
-owner-approved snapshot. Owner snapshot withdrawal is always immediate.
+Decided by the DPO: eligibility uses `validated-record-v1` (at least 2
+distinct non-duplicate records per variant, counting records rather than
+verified people), and the maximum snapshot age is 720 hours (30 days).
+Still a draft proposal under privacy/legal review: after a participant
+withdrawal is manually reflected in rettX, the variant remains in the
+current release until the next owner-approved snapshot. Owner snapshot
+withdrawal is always immediate.
 Email is deferred beyond the MVP.

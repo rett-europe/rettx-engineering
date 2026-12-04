@@ -33,12 +33,15 @@ map for orientation and drops the rounded-share histogram.
    rettX finder and is identical for absent, below-threshold and withheld
    variants. A recognised notation may still be placed on the protein map
    from reference data alone.
-3. Publish only rettX-confirmed variants held by at least the approved
-   minimum of distinct people at preparation. **Draft proposal: 2,
-   requiring privacy/legal review.** Counting is transient; no counts or
-   person references are persisted. The counting basis is distinct people;
-   the risk that an undetected duplicate record lets one person meet the
-   threshold is flagged for DPO review.
+3. Publish only rettX-confirmed variants that meet the `validated-record-v1`
+   eligibility policy at preparation: at least 2 distinct non-duplicate
+   records, each active, not deleted, holding a validated MECP2 variant and
+   with no active or confirmed duplicate review. This counts records, not
+   verified people, so a person with two unflagged duplicate records could
+   make a variant eligible alone; the DPO has accepted that trade-off (policy
+   approved 2026-12-02, confirmed for the finder 2026-12-04).
+   `verified-identity-v1` remains supported but is not the launch policy.
+   Counting is transient; no counts or person references are persisted.
 4. Search reads only the served snapshot, never live registry data, and
    makes no external call. Prepare drafts manually or monthly; never
    approve automatically. Each served snapshot needs owner approval of its
@@ -51,8 +54,8 @@ map for orientation and drops the rounded-share histogram.
    Failed, partial or incoherent preparation is never reviewable and never
    replaces served data. Serialise state changes and reject stale decisions.
 6. Owner withdrawal of the served snapshot is immediate. A snapshot stops
-   serving at the maximum age. **Draft proposal: 30 days, requiring
-   privacy/legal review.** Unverifiable snapshots fail closed. Owner
+   serving 720 hours (30 days) after approval (DPO decision, 2026-12-04).
+   Unverifiable snapshots fail closed. Owner
    withholding of a variant applies from the next approved snapshot.
 7. Participant consent withdrawal is distinct. It is manually reflected in
    the rettX record; **draft proposal: the affected variant remains in the
@@ -73,8 +76,9 @@ map for orientation and drops the rounded-share histogram.
    query material only after launch checks and the decision to end the
    pilot.
 
-This ADR remains **proposed**. The threshold, duplicate risk, snapshot age,
-withdrawal timings, consent criteria, clinical review, accountable owner,
+This ADR remains **proposed**. The eligibility policy and maximum snapshot
+age are DPO decisions; withdrawal timings, consent criteria, clinical
+review, accountable owner,
 parser/reference validation and website routing and publication gates
 remain those of spec 060. Neither this revision nor the draft spec
 authorises release, deployment, publication, fan-out or cutover.
@@ -92,13 +96,14 @@ authorises release, deployment, publication, fan-out or cutover.
 
 ### Trade-offs
 
-- Publication discloses that at least the threshold number of rettX
-  participants share each listed variant. A low threshold such as 2 raises
+- Publication discloses that rettX holds at least two non-duplicate
+  records for each listed variant. A threshold this low raises
   re-identification and inference risk, for example by people who know of
-  another carrier, and needs explicit privacy/legal review.
-- Snapshots lag registry changes; under the draft proposals a withdrawn
-  participant's variant can stay public until the next approved snapshot,
-  bounded by the 30-day maximum age.
+  another carrier; the DPO accepted it together with the record-based
+  counting trade-off.
+- Snapshots lag registry changes; under the draft withdrawal proposal a
+  withdrawn participant's variant can stay public until the next approved
+  snapshot, bounded by the 720-hour (30-day) maximum age.
 - Successive snapshots can reveal additions and removals over time; review
   must consider this linkage.
 - A low-visibility pilot remains publicly accessible and needs the full

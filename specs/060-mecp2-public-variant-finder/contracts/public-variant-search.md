@@ -43,14 +43,14 @@ encodes counts.
 
 - Search reads only the served approved snapshot: no live registry,
   external service or ClinVar.
-- Only entries that met the approved distinct-person threshold (draft
-  proposal: 2, under privacy/legal review) and are not withheld appear.
+- Only entries that met the `validated-record-v1` eligibility rule (at
+  least 2 distinct non-duplicate records) and are not withheld appear.
 - All responses are allowlisted: no counts, frequency, prevalence, case
   dates, demographics, phenotype, documents, identifiers, clinical
   interpretation or internal state.
 - Terms never enter URLs, browser storage, analytics, logs, traces, error
   reports or shared caches.
-- Owner withdrawal and maximum-age expiry (draft proposal: 30 days) stop
+- Owner withdrawal and expiry 720 hours (30 days) after approval stop
   serving, including from caches.
 - Legacy public responses outside the approved snapshot remain unavailable
   until retired. Internal consumers remain unaffected.
