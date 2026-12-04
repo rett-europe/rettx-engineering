@@ -3,11 +3,11 @@
 **Status**: Proposed outcomes, not a record of downstream delivery
 **Spec**: [spec.md](spec.md)
 
-- [ ] Privacy/legal review of the draft 2-person threshold, DPO review of
-      the undetected-duplicate risk under distinct-person counting,
-      30-day maximum age, consent
-      criteria and owner/participant withdrawal timing (draft: next
-      owner-approved snapshot).
+- [x] DPO decisions (2026-12-04): eligibility uses `validated-record-v1`
+      (at least 2 distinct non-duplicate records, counting records rather
+      than verified people); maximum snapshot age 720 hours (30 days).
+- [ ] Privacy/legal review of consent criteria and owner/participant
+      withdrawal timing (draft: next owner-approved snapshot).
 - [ ] Confirm clinical reference conversion, transcript default,
       predicted/multi-residue placement, domains and disclaimer.
 - [ ] Confirm owner, website routing/access, contracts, feedback channel,

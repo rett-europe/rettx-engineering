@@ -14,9 +14,9 @@ fanout:
       An exact MECP2 notation returns its matching published rettX-confirmed
       variant(s); a position query such as 306 returns the published
       variants at that position. Publish only variants in an owner-approved
-      snapshot that met the proposed distinct-person threshold (draft: at
-      least 2) when prepared, and stop serving snapshots that are withdrawn
-      or older than the proposed maximum age (draft: 30 days). Return no
+      snapshot that met the validated-record-v1 rule (at least 2 distinct
+      non-duplicate records) when prepared, and stop serving snapshots that
+      are withdrawn or older than 720 hours (30 days). Return no
       counts, case or patient details. Keep superseded public responses
       unavailable and retire them without disrupting internal consumers.
   - repo: rettxadmin
@@ -72,21 +72,25 @@ behaviour. The rounded-share histogram is not part of this draft; any
 future aggregate view needs its own privacy review.
 
 The public catalogue is a versioned snapshot, not a live registry view.
-Every served snapshot is approved by the accountable owner. The values
-below are **current draft proposals, not approved release rules**:
+Every served snapshot is approved by the accountable owner. These are the
+rules for what gets published and how long a snapshot lasts:
 
-| Proposal | Draft value | Review status |
+| Rule | Value | Status |
 |---|---|---|
-| Minimum distinct people per published variant | 2 | **Requires privacy/legal review** |
-| Maximum snapshot age | 30 days | Requires privacy/legal review |
-| Participant withdrawal timing | A withdrawal manually reflected in rettX takes effect at the next owner-approved snapshot; the variant stays in the current release until then | **Requires privacy/legal review** |
+| When a variant is shown | At least 2 distinct non-duplicate records (the `validated-record-v1` policy, FR-002) | **Decided by the DPO** (policy approved 2026-12-02, confirmed for the finder 2026-12-04) |
+| Maximum snapshot age | 720 hours (30 days) | **Decided by the DPO** (2026-12-04) |
+| Participant withdrawal timing | A withdrawal manually reflected in rettX takes effect at the next owner-approved snapshot; the variant stays in the current release until then | Draft proposal, **requires privacy/legal review** |
 
-The 2-person threshold publicly confirms that at least two people in rettX
-share a variant. That disclosure, and the delay before a participant's
-withdrawal leaves the public catalogue, are explicitly flagged for
-privacy/legal review. Earlier privacy discussion of a five-person
-threshold or of aggregate publication is not treated as approval of these
-proposals. Nothing in this draft approves a release.
+In plain terms: a variant appears once rettX holds at least two separate,
+validated records for it that nobody has flagged as duplicates. This counts
+records, not verified people. If one person has two records and nobody has
+spotted the duplicate, the variant could appear on the strength of that one
+person. The DPO has accepted that trade-off.
+
+Showing a variant still tells the public that rettX holds it for at least
+two records. The remaining privacy/legal gates (participant withdrawal
+timing and consent criteria) and the clinical gates are still open, so
+nothing in this draft approves a release.
 
 The initial page is a low-visibility pilot at `rettx.eu/variants/`,
 available to anyone with the URL but absent from navigation and the
@@ -184,18 +188,20 @@ Identifiers are retained from earlier revisions for traceability.
 
 - **FR-001**: Search and snapshot preparation MUST be MECP2-only, enforced
   beyond the page.
-- **FR-002**: A variant MAY be published only if, at preparation, it is
-  rettX-confirmed (FR-040) and held by at least the approved minimum number
-  of distinct people. **Draft proposal: 2. Requires privacy/legal review.**
-  Distinct people MUST be counted transiently; transcript spellings MUST NOT
-  multiply a person's contribution. The counting basis is distinct people
-  (owner decision, 2026-12-03), replacing the record-based basis the DPO
-  accepted on 2026-12-02. Records known to be duplicates of the same person
-  count once. **Flagged for DPO review:** an undetected duplicate record
-  could make one person appear as two and so meet a threshold of 2; the
-  review must decide whether that residual risk is acceptable or further
-  deduplication is required before launch. Consent criteria require
-  privacy/legal approval.
+- **FR-002**: The finder MUST use the `validated-record-v1` eligibility
+  policy, which the DPO approved on 2026-12-02 and confirmed for the finder
+  on 2026-12-04. A variant MAY be published only if, at preparation, it has
+  at least 2 distinct non-duplicate records. A record counts only if it is
+  active, not deleted, holds a validated MECP2 variant (FR-040), and has no
+  active or confirmed duplicate review. Records MUST be counted
+  transiently, and different transcript spellings of the same variant
+  MUST NOT make one record count twice.
+  This policy counts records, not verified people. A person with two
+  records that nobody has flagged as duplicates could make a variant
+  eligible alone. The DPO has accepted that trade-off. The
+  `verified-identity-v1` policy remains supported but is not the launch
+  policy. This replaces the earlier "at least 2 distinct people" wording.
+  Consent criteria still require privacy/legal approval.
 - **FR-003**: Public output MUST contain only published variant entries
   (verified names per transcript, verified and labelled predicted
   positions, reviewed domain), calculation assumptions and snapshot
@@ -320,11 +326,11 @@ Identifiers are retained from earlier revisions for traceability.
   Otherwise it is incoherent.
 - **FR-042**: Snapshot state changes MUST be serialised. Approval applies
   only to the reviewed draft version; stale decisions MUST be rejected.
-- **FR-043**: Stop serving a snapshot older than the approved maximum age.
-  **Draft proposal: 30 days from approval. Requires privacy/legal review.**
-  Under this proposal a participant withdrawal reflected in rettX leaves the
-  public catalogue no later than the next approved snapshot or expiry of
-  the served one. FR-023 applies.
+- **FR-043**: Stop serving a snapshot more than 720 hours (30 days) after
+  its approval (DPO decision, 2026-12-04). Under the draft withdrawal
+  proposal (FR-004), a participant withdrawal reflected in rettX therefore
+  leaves the public catalogue no later than the next approved snapshot or
+  expiry of the served one. FR-023 applies.
 
 ### Map, reference and pilot
 
@@ -356,10 +362,12 @@ Identifiers are retained from earlier revisions for traceability.
 
 ## Calculation assumptions requiring review
 
-- Threshold: draft proposal of at least 2 distinct people, evaluated at
-  preparation (FR-002); privacy/legal review required.
-- Counting unit: distinct people; undetected-duplicate risk flagged for
-  DPO review (FR-002).
+- Eligibility: `validated-record-v1`, at least 2 distinct non-duplicate
+  records, evaluated at preparation (FR-002; DPO decision).
+- Counting unit: records, not verified people; the undetected-duplicate
+  risk is the DPO's accepted trade-off (FR-002).
+- Maximum snapshot age: 720 hours (30 days) from approval (FR-043; DPO
+  decision).
 - Reference: e2, with reviewed e1 correspondence and an explicit default
   for transcript-free coding input (proposed: NM_004992).
 - Predicted protein notation: labelled as predicted, not observed.
@@ -413,20 +421,24 @@ separately decided; and changes to internal search consumers.
 **Decided direction**: variant-level search of rettX-confirmed variants by
 exact notation and by position; protein-map placement with published
 positions marked by presence only and no share chart; a non-matching exact
-query returns "no match" only, without same-position fallback; distinct
-people as the threshold counting basis; no counts or case details; no
-ClinVar; owner-approved snapshots without automatic approval; direct-URL
-pilot; in-app notifications for MVP (owner decisions, 2026-12-03).
+query returns "no match" only, without same-position fallback; no counts
+or case details; no ClinVar; owner-approved snapshots without automatic
+approval; direct-URL pilot; in-app notifications for MVP (owner decisions,
+2026-12-03).
 
-**Draft proposals, not approved**: minimum of 2 distinct people per
-published variant; maximum snapshot age of 30 days; participant withdrawal
-manually reflected in rettX takes effect at the next owner-approved
-snapshot. The threshold and withdrawal timing are explicitly flagged for
-privacy/legal review.
+**DPO decisions (2026-12-04)**: eligibility uses `validated-record-v1`
+(at least 2 distinct non-duplicate records), which counts records rather
+than verified people as an accepted trade-off, replacing the earlier
+"distinct people" basis; `verified-identity-v1` remains supported but is
+not the launch policy. Maximum snapshot age is 720 hours (30 days).
 
-**Before `ready`**: privacy/legal and DPO review of the threshold, the
-undetected-duplicate risk under distinct-person counting, snapshot age, owner and participant withdrawal timing and consent
-criteria; clinical/reference and parser correctness; default reference and
+**Draft proposal, not approved**: a participant withdrawal manually
+reflected in rettX takes effect at the next owner-approved snapshot. This
+timing is explicitly flagged for privacy/legal review.
+
+**Before `ready`**: privacy/legal review of owner and participant
+withdrawal timing and consent criteria; clinical/reference and parser
+correctness; default reference and
 placement assumptions; domain labels and disclaimer; accountable owner;
 feedback channel; rate limits; legacy retirement; website routing/access
 and page publication. Password protection remains an explicit decision if
