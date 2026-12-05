@@ -17,8 +17,8 @@ with additions and removals relative to the served snapshot. No counts or
 person references are shown, even to the owner.
 
 States distinguish awaiting review, approved, rejected, superseded,
-withdrawn, expired and preparation failure. Failed, partial or incoherent
-preparations cannot be approved.
+withdrawn, expired and preparation failure. Failed or partial preparations
+cannot be approved.
 
 ## Operations and decisions
 
@@ -26,7 +26,7 @@ preparations cannot be approved.
 |---|---|
 | Prepare | Authorised manual or monthly preparation applies the threshold and withholdings and creates a draft, never public approval |
 | Review | Fetch the current draft and its exact version and assumptions |
-| Approve | Authorised owner approves only the reviewed version; stale approval is refused |
+| Approve | Authorised owner approves only the reviewed version; stale approval is refused; one recheck refuses approval if any variant no longer has at least 2 qualifying records |
 | Reject | Record the decision without changing the served snapshot |
 | Withhold / return | Exclude a variant from later snapshots until the owner approves its return |
 | Withdraw | Immediately stop serving the current snapshot |

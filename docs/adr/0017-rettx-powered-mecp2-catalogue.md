@@ -48,11 +48,15 @@ map for orientation and drops the rounded-share histogram.
    exact reviewed version. Persist entries, owner decisions, withholdings,
    assumptions version, cut-off and state in the private admin data store,
    not the patient data store.
-5. Lifecycle: prepare; check coherence including deletions; apply the
-   threshold and withholdings; review the exact version; serve only an
-   approved verified snapshot within its maximum age; withdraw or expire.
-   Failed, partial or incoherent preparation is never reviewable and never
-   replaces served data. Serialise state changes and reject stale decisions.
+5. Lifecycle: prepare with one plain read of the records; apply the
+   threshold and withholdings; review the exact version; at approval,
+   recheck that each variant still has at least 2 qualifying records and
+   refuse approval if not; serve only an approved verified snapshot within
+   its maximum age; withdraw or expire. Records deleted or withdrawn after
+   approval drop out at the next catalogue; no change-tracking consistency
+   safeguard is required. Failed or partial preparation is never
+   reviewable and never replaces served data. Serialise state changes and
+   reject stale decisions.
 6. Owner withdrawal of the served snapshot is immediate. A snapshot stops
    serving 720 hours (30 days) after approval (DPO decision, 2026-12-04).
    Unverifiable snapshots fail closed. Owner

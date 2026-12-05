@@ -168,8 +168,9 @@ live registry data, and perform no external lookup.
 
 The owner reviews the exact prepared snapshot before approval. Until then
 the previous approved snapshot, or none, is served. A changed draft
-invalidates the reviewed version. Failed, partial or incoherent preparation
-cannot replace the served snapshot. Owner withdrawal immediately stops
+invalidates the reviewed version. A failed or partial preparation cannot
+replace the served snapshot. At approval, a quick recheck refuses the
+snapshot if any variant no longer has two qualifying records. Owner withdrawal immediately stops
 serving the snapshot. A snapshot older than the maximum age stops serving.
 
 ### 5. Validate the pilot and migrate safely (P2)
@@ -314,16 +315,19 @@ Identifiers are retained from earlier revisions for traceability.
 - **FR-037**: Persist only snapshot entries (verified variant facts),
   owner decisions and withholdings, versioned assumptions, data cut-off and
   approval state.
-- **FR-038**: Failed, partial or incoherent preparation MUST NOT be offered
+- **FR-038**: A failed or partial preparation MUST NOT be offered
   for approval, widen the catalogue or replace the served snapshot.
 - **FR-039**: The served public index MUST hold only entries of the current
   approved snapshot and be fully replaced, including deletions, when a new
   snapshot is approved, with no counts.
 - **FR-040**: "Normalised" means checked by VariantValidator through
   rettxmutation; "validated" or "confirmed" means an admin decision.
-- **FR-041**: Each preparation MUST record a data cut-off and demonstrate
-  that no relevant change, including deletion, occurred during its read.
-  Otherwise it is incoherent.
+- **FR-041**: Preparing a catalogue is one plain read of the records,
+  noting when it was read. When the owner approves, one simple recheck
+  confirms that each variant still has at least two qualifying records
+  (FR-002); if any does not, approval is refused. Records deleted or
+  withdrawn after approval drop out at the next catalogue. No extra
+  consistency safeguard is required (owner decision, 2026-12-05).
 - **FR-042**: Snapshot state changes MUST be serialised. Approval applies
   only to the reviewed draft version; stale decisions MUST be rejected.
 - **FR-043**: Stop serving a snapshot more than 720 hours (30 days) after
@@ -405,9 +409,9 @@ separately decided; and changes to internal search consumers.
   conversion and e1-only positions, predicted and multi-residue notation,
   `*` and `X`, bare numbers, not-placeable input, invalid input and missing
   snapshots.
-- **SC-006**: Preparation, stale approval, rejection, withholding,
-  withdrawal, expiry, concurrent decisions and failure tests enforce FR-004
-  and FR-038 to FR-043, including no count persistence.
+- **SC-006**: Preparation, the approval recheck, stale approval, rejection,
+  withholding, withdrawal, expiry, concurrent decisions and failure tests
+  enforce FR-004 and FR-038 to FR-043, including no count persistence.
 - **SC-007**: Pilot discoverability settings and feedback work as specified.
 - **SC-008**: Legacy responses reveal no entries outside the approved
   snapshot; redirect tests prove no terms, parameters or fragments are
@@ -431,6 +435,13 @@ approval; direct-URL pilot; in-app notifications for MVP (owner decisions,
 than verified people as an accepted trade-off, replacing the earlier
 "distinct people" basis; `verified-identity-v1` remains supported but is
 not the launch policy. Maximum snapshot age is 720 hours (30 days).
+
+**Owner decision (2026-12-05)**: the change-tracking consistency safeguard
+is removed. Preparing a catalogue is one plain read of the records; one
+recheck at approval refuses any variant that no longer has two qualifying
+records; records deleted or withdrawn after approval drop out at the next
+catalogue (FR-041). No change-feed validation or related configuration
+flag is a launch gate.
 
 **Draft proposal, not approved**: a participant withdrawal manually
 reflected in rettX takes effect at the next owner-approved snapshot. This

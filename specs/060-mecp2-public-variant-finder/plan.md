@@ -27,7 +27,7 @@ claimed here.
 | Area | Owner and outcome |
 |---|---|
 | Search | `rettxapi`: exact and position search over the served snapshot only |
-| Snapshot | `rettxapi`: transient threshold evaluation, coherent preparation, approved-only serving, withdrawal and expiry |
+| Snapshot | `rettxapi`: transient threshold evaluation, plain-read preparation, approval recheck, approved-only serving, withdrawal and expiry |
 | Review | `rettxadmin`: exact-version review, approve, reject, withhold, withdraw and in-app notification |
 | Storage | `rettxinfra`: private admin-owned snapshot and decision state; no counts or person references |
 | Pilot | `rett-europe/wordpress`: results, protein map, reviewed labels, disclaimer, feedback, accessibility and low visibility |
@@ -42,11 +42,13 @@ See the [public contract](contracts/public-variant-search.md) and
    records, count distinct non-duplicate records per variant transiently
    (`validated-record-v1`) and keep variants with at least 2, minus owner
    withholdings.
-2. **Check** the data cut-off and absence of relevant changes during the
-   read, including deletions. Failed, partial or incoherent preparation
+   This is one plain read of the records. A failed or partial preparation
    cannot become reviewable.
-3. **Review** the exact draft version in admin, including additions and
+2. **Review** the exact draft version in admin, including additions and
    removals. The owner approves or rejects it; stale decisions are refused.
+3. **Recheck at approval** that each variant still has at least 2
+   qualifying records; if any does not, approval is refused. Records
+   deleted or withdrawn after approval drop out at the next catalogue.
 4. **Serve** only an approved, verified snapshot within its maximum age
    (720 hours, 30 days). A newer draft does not change the served snapshot.
 5. **Withdraw or expire** by immediately stopping serving and notifying
