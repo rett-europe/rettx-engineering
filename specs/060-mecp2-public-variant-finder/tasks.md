@@ -14,8 +14,11 @@
       rate limits and page-publication process.
 - [ ] Keep legacy public output outside the approved snapshot unavailable
       and agree retirement without affecting internal consumers.
-- [ ] Prepare coherent snapshot drafts with transient threshold evaluation
-      and owner withholdings; persist only approved categories of state.
+- [ ] Prepare snapshot drafts with one plain read, transient threshold
+      evaluation and owner withholdings; persist only approved categories
+      of state.
+- [ ] At approval, recheck that each variant still has at least 2
+      qualifying records and refuse approval if not.
 - [ ] Deliver exact-version review, approval, rejection, withholding,
       immediate withdrawal, expiry and in-app notifications.
 - [ ] Deliver exact and position search over the served snapshot only.
