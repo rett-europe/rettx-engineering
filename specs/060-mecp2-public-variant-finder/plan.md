@@ -76,8 +76,7 @@ Pedro accepted the delivered pilot as complete on 2026-12-07.
    direct-URL pilot with protein map, reviewed labels and feedback.
 6. Verify all success criteria with synthetic fixtures. Publishing data,
    deploying the pilot and ending the pilot each require their own
-   approval. Redirect the legacy entry point only after launch checks and
-   the decision to end the pilot.
+   approval. Any legacy redirect forwards no query material.
 
 ## Verification and constitution
 

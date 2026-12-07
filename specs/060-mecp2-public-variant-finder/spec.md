@@ -45,9 +45,8 @@ fanout:
   - repo: rettxweb
     summary: |
       Keep the legacy public search from returning variant-level results
-      outside the approved snapshot. Retire its surface and redirect only
-      after replacement launch checks pass and the pilot is ended by
-      decision. Forward no search terms, query parameters or fragments;
+      outside the approved snapshot. If its surface is retired, redirect
+      cleanly and forward no search terms, query parameters or fragments;
       update links to the retired surface.
 ---
 
@@ -177,8 +176,8 @@ serving the snapshot. A snapshot older than the maximum age stops serving.
 The pilot is reachable directly, noindex and absent from navigation and the
 sitemap. An existing feedback route warns against personal or medical
 details. The legacy search returns no variant-level results outside the
-approved snapshot while reachable; its clean redirect is enabled only after
-launch checks and an explicit decision to end the pilot.
+approved snapshot while reachable; any later redirect forwards no query
+material.
 
 ## Requirements
 
@@ -253,13 +252,12 @@ and their history, not outstanding blockers to the owner's acceptance.
   unaffected.
 - **FR-016**: Every public response MUST use an explicit field allowlist.
 - **FR-017**: The reachable legacy search MUST return no variant-level
-  result outside the approved snapshot. Redirect only after launch checks
-  and the decision to end the pilot; forward no terms, query parameters or
-  fragments.
+  result outside the approved snapshot. Any redirect MUST forward no terms,
+  query parameters or fragments.
 - **FR-018**: The English page MUST use RettX branding at
   `rettx.eu/variants/` and meet accessibility requirements.
-- **FR-019**: Verify website routing, access and the actionable fan-out
-  slice before marking this spec `ready`.
+- **FR-019**: Website routing, access and the actionable fan-out slice were
+  verified; the pilot is live (2026-12-07).
 - **FR-020**: Unavailability MUST be distinguishable from invalid input and
   from no match; failed preparation MUST NOT be reported as success.
 

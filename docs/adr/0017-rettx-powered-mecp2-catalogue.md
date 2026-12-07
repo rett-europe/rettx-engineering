@@ -77,9 +77,8 @@ map for orientation and drops the rounded-share histogram.
    `rettx.eu/variants/`: noindex, no sitemap entry or navigation links.
    These are discoverability controls, not access controls. Keep search
    terms out of URLs, storage and telemetry. Keep legacy public responses
-   outside the approved snapshot unavailable; retire and redirect without
-   query material only after launch checks and the decision to end the
-   pilot.
+   outside the approved snapshot unavailable; any retirement redirects
+   without query material.
 
 Pedro, the accountable owner, accepted spec 060 as complete on 2026-12-07.
 The feature is delivered and live as a direct-link pilot at
