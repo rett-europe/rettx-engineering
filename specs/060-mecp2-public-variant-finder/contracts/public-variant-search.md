@@ -1,11 +1,10 @@
 # Public MECP2 finder contract
 
-**Status**: Draft, revised 2026-12-03 (variant-level search restored)
+**Status**: Accepted with spec 060 by Pedro, 2026-12-07
 **Spec**: [spec.md](../spec.md)
 
 Public search over the served, owner-approved variant snapshot. Route
-names, transport and implementation remain decisions for the owners. No
-existing deployment is described.
+names, transport and implementation remain decisions for the owners.
 
 ## Search request
 
@@ -55,9 +54,9 @@ encodes counts.
 - Legacy public responses outside the approved snapshot remain unavailable
   until retired. Internal consumers remain unaffected.
 
-## Open decisions
+## Implementation decisions (delivery history)
 
 Routes and transport; input limits; transcript defaults; clinical
 placement and conversion; error codes; rate-limit placement and values;
-withdrawal-safe cache behaviour. These must be agreed across owners before
-readiness without weakening the outcomes above.
+withdrawal-safe cache behaviour. These belong to the owning repositories,
+not outstanding launch gates for the accepted pilot.

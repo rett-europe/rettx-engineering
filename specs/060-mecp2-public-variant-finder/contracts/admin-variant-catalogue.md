@@ -1,6 +1,6 @@
 # Admin variant snapshot contract
 
-**Status**: Draft, revised 2026-12-03 (variant-level search restored)
+**Status**: Accepted with spec 060 by Pedro, 2026-12-07
 **Spec**: [spec.md](../spec.md)
 
 Cross-repository review contract between the snapshot service and admin
@@ -39,8 +39,9 @@ state. Errors must not echo submitted values and must not be success-shaped.
 Decided by the DPO: eligibility uses `validated-record-v1` (at least 2
 distinct non-duplicate records per variant, counting records rather than
 verified people), and the maximum snapshot age is 720 hours (30 days).
-Still a draft proposal under privacy/legal review: after a participant
+Current draft rule: after a participant
 withdrawal is manually reflected in rettX, the variant remains in the
 current release until the next owner-approved snapshot. Owner snapshot
-withdrawal is always immediate.
+withdrawal is always immediate. Participant withdrawal timing is a
+non-blocking follow-up; the rule stays in place until Pedro decides.
 Email is deferred beyond the MVP.

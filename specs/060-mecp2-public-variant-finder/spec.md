@@ -2,7 +2,7 @@
 spec_id: "060"
 slug: "mecp2-public-variant-finder"
 title: "A rettX-powered MECP2 variant finder on rettx.eu"
-status: draft   # draft | ready | accepted | superseded
+status: accepted   # draft | ready | accepted | superseded
 authored: "2026-11-22"
 author: "perocha"
 source_issue: ""
@@ -53,9 +53,9 @@ fanout:
 
 # Feature Specification: A rettX-powered MECP2 variant finder on rettx.eu
 
-**Status**: Draft (revised for review)
+**Status**: Accepted as complete by Pedro (accountable owner), 2026-12-07
 **Created**: 2026-11-22
-**Revised**: 2026-12-03 (variant-level search restored)
+**Revised**: 2026-12-07 (delivered pilot accepted as complete)
 
 ## Context and direction
 
@@ -68,7 +68,7 @@ scope. See [ADR 0017](../../docs/adr/0017-rettx-powered-mecp2-catalogue.md).
 
 This restores variant-level search after the earlier 2026-12-03 revision
 to an aggregate-only histogram, which did not match the intended
-behaviour. The rounded-share histogram is not part of this draft; any
+behaviour. The rounded-share histogram is not part of this spec; any
 future aggregate view needs its own privacy review.
 
 The public catalogue is a versioned snapshot, not a live registry view.
@@ -79,7 +79,7 @@ rules for what gets published and how long a snapshot lasts:
 |---|---|---|
 | When a variant is shown | At least 2 distinct non-duplicate records (the `validated-record-v1` policy, FR-002) | **Decided by the DPO** (policy approved 2026-12-02, confirmed for the finder 2026-12-04) |
 | Maximum snapshot age | 720 hours (30 days) | **Decided by the DPO** (2026-12-04) |
-| Participant withdrawal timing | A withdrawal manually reflected in rettX takes effect at the next owner-approved snapshot; the variant stays in the current release until then | Draft proposal, **requires privacy/legal review** |
+| Participant withdrawal timing | A withdrawal manually reflected in rettX takes effect at the next owner-approved snapshot; the variant stays in the current release until then | Current draft rule stays in place until Pedro decides; non-blocking follow-up |
 
 In plain terms: a variant appears once rettX holds at least two separate,
 validated records for it that nobody has flagged as duplicates. This counts
@@ -88,9 +88,9 @@ spotted the duplicate, the variant could appear on the strength of that one
 person. The DPO has accepted that trade-off.
 
 Showing a variant still tells the public that rettX holds it for at least
-two records. The remaining privacy/legal gates (participant withdrawal
-timing and consent criteria) and the clinical gates are still open, so
-nothing in this draft approves a release.
+two records. Pedro accepted the delivered pilot as complete on 2026-12-07.
+Participant withdrawal timing and clinical feedback remain non-blocking
+follow-ups, as recorded below.
 
 The initial page is a low-visibility pilot at `rettx.eu/variants/`,
 available to anyone with the URL but absent from navigation and the
@@ -98,10 +98,9 @@ sitemap and marked noindex. Discoverability controls are not access
 controls. The finder gives orientation, not a diagnosis, clinical
 interpretation or individual medical advice.
 
-This draft authorises no fan-out, data publication, production deployment,
-live-site change, issue-state change or legacy cutover. Routing and access
-for `rett-europe/wordpress` must be verified before readiness. Website
-publication follows that repository's separate approval process.
+The feature is delivered and live as a direct-link pilot at
+https://rettx.eu/variants/ with supporting information at
+https://rettx.eu/variants/about/.
 
 ## Delivery responsibilities
 
@@ -184,6 +183,8 @@ launch checks and an explicit decision to end the pilot.
 ## Requirements
 
 Identifiers are retained from earlier revisions for traceability.
+Review and launch-check wording below records the delivery requirements
+and their history, not outstanding blockers to the owner's acceptance.
 
 ### Scope, privacy and publication
 
@@ -281,7 +282,7 @@ Identifiers are retained from earlier revisions for traceability.
 
 - **FR-026**: For a complete variant query, exact matches against verified
   published names MUST be returned. A same-position fallback for a
-  non-matching exact query is not part of this draft.
+  non-matching exact query is not part of this spec.
 - **FR-027**: A bare number MUST be matched separately against protein and
   coding-DNA positions, each in a clearly labelled group. Related notations
   such as `c.306+1` or `c.*306` appear only in a separate related-notation
@@ -299,7 +300,7 @@ Identifiers are retained from earlier revisions for traceability.
 - **FR-032**: Checked predicted protein positions MAY be used for position
   matching, labelled as predicted; unchecked predictions MUST NOT be shown
   or matched.
-- **FR-033**: Removed for this draft: predicted-downstream groups for
+- **FR-033**: Removed: predicted-downstream groups for
   upstream stops or frameshifts.
 - **FR-034**: A published variant whose coordinate cannot be verified
   remains searchable by its verified name only, is not returned for
@@ -364,7 +365,7 @@ Identifiers are retained from earlier revisions for traceability.
 - **FR-053**: Public operations SHOULD have rate limits. A limited request
   MUST receive generic retry-later guidance without the query.
 
-## Calculation assumptions requiring review
+## Calculation assumptions (review history)
 
 - Eligibility: `validated-record-v1`, at least 2 distinct non-duplicate
   records, evaluated at preparation (FR-002; DPO decision).
@@ -381,7 +382,7 @@ Identifiers are retained from earlier revisions for traceability.
   e1-only positions without a single e2 map position.
 - Domain labels, boundaries and disclaimer: clinical review required.
 
-This public draft contains no registry figures or lists of variants.
+This public spec contains no registry figures or lists of variants.
 Those remain private review inputs until separately approved.
 
 ## Out of scope
@@ -443,25 +444,24 @@ records; records deleted or withdrawn after approval drop out at the next
 catalogue (FR-041). No change-feed validation or related configuration
 flag is a launch gate.
 
-**Draft proposal, not approved**: a participant withdrawal manually
-reflected in rettX takes effect at the next owner-approved snapshot. This
-timing is explicitly flagged for privacy/legal review.
+**Owner decision (2026-12-07)**: accepted as complete. Pedro is the
+accountable owner. The feature is delivered and live as a direct-link
+pilot at https://rettx.eu/variants/ and https://rettx.eu/variants/about/.
 
-**Before `ready`**: privacy/legal review of owner and participant
-withdrawal timing and consent criteria; clinical/reference and parser
-correctness; default reference and
-placement assumptions; domain labels and disclaimer; accountable owner;
-feedback channel; rate limits; legacy retirement; website routing/access
-and page publication. Password protection remains an explicit decision if
-needed, not an assumed safeguard.
+**Follow-ups (not blocking)**:
+
+- Participant withdrawal timing: the current draft rule (a withdrawal
+  manually reflected in rettX takes effect at the next owner-approved
+  snapshot) stays in place until Pedro decides.
+- Clinical feedback from advisors testing the pilot.
 
 ## Constitution check
 
 I: orientation without patient submission or extra caregiver burden.
 II: snapshot-only serving, no counts or case details, reviewed threshold,
-lawful basis and withdrawal gates; no privacy approval is inferred from
-earlier reviews. III: public requirements, assumptions and snapshot
-provenance. IV: no diagnosis; clinical review of reference and explanatory
+lawful basis and the documented withdrawal rule; no privacy approval is
+inferred from earlier reviews. III: public requirements, assumptions and
+snapshot provenance. IV: no diagnosis; clinical review of reference and explanatory
 content. V: plain English and WCAG 2.2 AA. VI: allowlisted output,
 authorised owner decisions and no query telemetry. VII: private
 implementation inventories and registry figures stay private. VIII:
