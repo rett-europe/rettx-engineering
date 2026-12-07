@@ -1,7 +1,7 @@
 # ADR 0017 - A rettX-powered MECP2 variant finder
 
-- **Status**: Proposed
-- **Date**: 2026-11-22 (revised 2026-12-03, variant-level search restored)
+- **Status**: Accepted
+- **Date**: 2026-11-22 (accepted as complete by Pedro, 2026-12-07)
 - **Decision-makers**: RettX maintainers
 - **Relates to**: [spec 060](../../specs/060-mecp2-public-variant-finder/spec.md),
   [engineering constitution](../../.specify/memory/constitution.md)
@@ -21,7 +21,7 @@ match the intended behaviour and is superseded. This revision restores
 variant-level search over an owner-approved snapshot, keeps the protein
 map for orientation and drops the rounded-share histogram.
 
-## Proposed decision
+## Decision
 
 1. An exact MECP2 notation returns its matching published rettX-confirmed
    variant(s). A position query such as `306` or `R306` returns the
@@ -63,8 +63,9 @@ map for orientation and drops the rounded-share histogram.
    withholding of a variant applies from the next approved snapshot.
 7. Participant consent withdrawal is distinct. It is manually reflected in
    the rettX record; **draft proposal: the affected variant remains in the
-   current release until the next owner-approved snapshot, requiring
-   privacy/legal review.** Withdrawal recorded outside rettX is not
+   current release until the next owner-approved snapshot.** This rule stays
+   in place until Pedro decides; timing is a non-blocking follow-up.
+   Withdrawal recorded outside rettX is not
    detected automatically. The owner may withdraw the served snapshot
    sooner.
 8. Show results on the e2 protein map with reviewed domain labels. The map
@@ -76,16 +77,14 @@ map for orientation and drops the rounded-share histogram.
    `rettx.eu/variants/`: noindex, no sitemap entry or navigation links.
    These are discoverability controls, not access controls. Keep search
    terms out of URLs, storage and telemetry. Keep legacy public responses
-   outside the approved snapshot unavailable; retire and redirect without
-   query material only after launch checks and the decision to end the
-   pilot.
+   outside the approved snapshot unavailable; any retirement redirects
+   without query material.
 
-This ADR remains **proposed**. The eligibility policy and maximum snapshot
-age are DPO decisions; withdrawal timings, consent criteria, clinical
-review, accountable owner,
-parser/reference validation and website routing and publication gates
-remain those of spec 060. Neither this revision nor the draft spec
-authorises release, deployment, publication, fan-out or cutover.
+Pedro, the accountable owner, accepted spec 060 as complete on 2026-12-07.
+The feature is delivered and live as a direct-link pilot at
+https://rettx.eu/variants/ and https://rettx.eu/variants/about/.
+Participant withdrawal timing and clinical feedback from advisors testing
+the pilot remain non-blocking follow-ups, not launch gates.
 
 ## Consequences
 
@@ -122,8 +121,8 @@ intended behaviour.
 
 ### Five-person threshold with automatic between-release removal
 
-Superseded as the current proposal; the threshold value and removal timing
-are now draft proposals under privacy/legal review rather than settled.
+Superseded by the DPO-approved record-based threshold and the current
+draft withdrawal rule, which stays in place until Pedro decides.
 
 ### Mirror live registry data
 

@@ -1,6 +1,6 @@
 # Plan: rettX-powered MECP2 variant finder
 
-**Status**: Draft for review, revised 2026-12-03 (variant-level search restored)
+**Status**: Accepted as complete by Pedro, 2026-12-07
 **Spec**: [spec.md](spec.md)
 
 ## Summary
@@ -17,10 +17,11 @@ distinct non-duplicate records per published variant, counting records
 rather than verified people. The maximum snapshot age is 720 hours
 (30 days), confirmed by the DPO. Still a draft proposal: participant
 withdrawal manually reflected in rettX takes effect at the next
-owner-approved snapshot, flagged for privacy/legal review.
+owner-approved snapshot. This rule stays in place until Pedro decides;
+it is a non-blocking follow-up.
 
-This is a cross-repository outcome plan. No delivery or deployment is
-claimed here.
+This cross-repository outcome plan is delivered as a direct-link pilot at
+https://rettx.eu/variants/ and https://rettx.eu/variants/about/.
 
 ## Ownership and boundary
 
@@ -56,9 +57,12 @@ See the [public contract](contracts/public-variant-search.md) and
 
 Participant consent withdrawal is manually reflected in rettX and, under
 the draft proposal, takes effect at the next approved snapshot. This
-timing requires privacy/legal sign-off.
+timing remains a non-blocking follow-up for Pedro.
 
-## Delivery sequence
+## Delivery sequence (historical)
+
+The sequence below records the delivery plan, not outstanding launch gates.
+Pedro accepted the delivered pilot as complete on 2026-12-07.
 
 1. Privacy/legal review of the threshold, counting unit, snapshot age,
    withdrawal timings and consent criteria; clinical reference rules;
@@ -72,13 +76,12 @@ timing requires privacy/legal sign-off.
    direct-URL pilot with protein map, reviewed labels and feedback.
 6. Verify all success criteria with synthetic fixtures. Publishing data,
    deploying the pilot and ending the pilot each require their own
-   approval. Redirect the legacy entry point only after launch checks and
-   the decision to end the pilot.
+   approval. Any legacy redirect forwards no query material.
 
 ## Verification and constitution
 
 Required evidence is SC-001 through SC-009. The
 [spec's constitution check](spec.md#constitution-check) applies.
-Principles I-III remain unchanged. The spec stays `draft` until the
-documented privacy/legal, clinical, operational and routing gates are
-resolved.
+Principles I-III remain unchanged. The spec is `accepted`; participant
+withdrawal timing and clinical feedback from advisors testing the pilot
+are non-blocking follow-ups.

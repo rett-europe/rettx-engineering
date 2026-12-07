@@ -1,6 +1,6 @@
 # Research: rettX-powered MECP2 variant finder
 
-**Status**: Review inputs, revised 2026-12-03 (variant-level search restored)
+**Status**: Review history; pilot accepted as complete by Pedro, 2026-12-07
 **Spec**: [spec.md](spec.md)
 
 ## Direction and superseded assumptions
@@ -11,7 +11,7 @@ owner-approved snapshot. The aggregate-only histogram direction of the
 previous revision is superseded; its range minimum and rounded shares no
 longer apply. The protein map remains for orientation.
 
-## Assumptions to validate
+## Assumptions and review history
 
 - Eligibility (DPO decision): `validated-record-v1`, at least 2 distinct
   non-duplicate records per published variant. Publication reveals that
@@ -24,7 +24,8 @@ longer apply. The protein map remains for orientation.
 - Snapshot age (DPO decision): 720 hours (30 days) from approval.
 - Participant withdrawal: draft proposal that a withdrawal manually
   reflected in rettX takes effect at the next owner-approved snapshot,
-  bounded by expiry. Requires privacy/legal review.
+  bounded by expiry. This rule stays in place until Pedro decides;
+  timing is a non-blocking follow-up.
 - Reference: e2 map with clinically reviewed correspondence from e1;
   e1-only positions have no e2 equivalent. Transcript-free coding input
   discloses its default.
@@ -38,9 +39,11 @@ type-of-change breakdown. No-match output does not distinguish absent,
 below-threshold and withheld variants. Internal search is not narrowed.
 The site must not reuse registry-statistics data as finder output.
 
-The English pilot at `rettx.eu/variants/` needs clinical review, WCAG 2.2 AA,
-noindex, no sitemap or navigation links, and an existing feedback route
-that warns against personal or medical details.
+The English pilot at https://rettx.eu/variants/ (with
+https://rettx.eu/variants/about/) is live. Its requirements include
+WCAG 2.2 AA, noindex, no sitemap or navigation links, and an existing
+feedback route that warns against personal or medical details.
+Clinical feedback from advisors testing the pilot is a non-blocking follow-up.
 
 Downstream implementation inventories and registry figures stay in their
-originating repositories. No claim about deployed behaviour is made here.
+originating repositories.
